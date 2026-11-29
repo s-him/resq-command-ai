@@ -708,3 +708,14 @@ Run from the repository root using the backend virtual environment:
 
 Do not commit API keys or put them in screenshots, logs, or the collection. Normal
 application startup still requires no LLM environment variables.
+
+
+## Contributing
+
+Contributions are welcome!
+
+1. Fork this repository.
+2. Create a new branch.
+3. Make your changes.
+4. Test your changes.
+5. Submit a pull request for review.
