@@ -19,6 +19,9 @@ def disable_background_alert_sync(monkeypatch):
     alert_service.reset_provider_statuses()
     monkeypatch.setenv("LLM_ENABLED", "false")
     monkeypatch.delenv("RESQ_ALLOW_AUTO_DISPATCH", raising=False)
+    config.clear_runtime_llm_settings()
+    yield
+    config.clear_runtime_llm_settings()
 
 
 @pytest.fixture

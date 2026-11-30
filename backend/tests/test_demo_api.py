@@ -152,3 +152,22 @@ def test_demo_inventory_uses_documented_ratios_and_keeps_shortfalls(
     refreshed = client.get("/api/resources").json()
     restored = next(item for item in refreshed if item["id"] == rescue_pool["id"])
     assert restored["quantity_available"] == expected_pools["rescue_team"]
+
+
+def test_auto_demo_launcher_prepares_inventory_and_runs_cyclone(client, monkeypatch):
+    from app.demo_service import run_auto_demo_scenario
+
+    monkeypatch.setenv("RESQ_ALLOW_AUTO_DISPATCH", "true")
+    result = run_auto_demo_scenario("cyclone")
+
+    assert result["dispatch_mode"] == "auto"
+    assert len(result["incident_ids"]) == 3
+    assert result["dispatched_count"] == 3
+    assert all(
+        item["attempted"] and item["dispatched"]
+        for item in result["dispatch_results"]
+    )
+    settings = client.get("/api/dispatch/settings").json()
+    assert settings["auto_allowed"] is True
+    assert settings["mode"] == "auto"
+    assert settings["paused"] is False

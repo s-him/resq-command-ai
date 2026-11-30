@@ -12,6 +12,7 @@ const ROUTE_META = {
   recommendations: { section: "Operations", title: "Operator Decision Centre" },
   dispatch: { section: "Operations", title: "Dispatch Simulation & Controls" },
   history: { section: "Monitoring", title: "Activity & Audit History" },
+  settings: { section: "System", title: "AI Provider Settings" },
   notfound: { section: "Navigation", title: "Page Not Found" },
 };
 
@@ -22,13 +23,22 @@ const CONNECTION_LABELS = {
 };
 
 export default function Topbar({ route, theme = "light", onToggleTheme, onOpenMobileNav, onOpenCreateIncident }) {
-  const { health, liveStatus, refreshing, refreshAll } = useData();
+  const { health, systemStatus, liveStatus, refreshing, refreshAll } = useData();
   const now = useNow(30000);
   const meta = ROUTE_META[route.name] || ROUTE_META.dashboard;
   const title =
     route.name === "incident" && route.id
       ? `${meta.title} · ${incidentCode(route.id)}`
       : meta.title;
+  const providers = systemStatus?.feed_providers || [];
+  const feedState = providers.some((provider) => provider.status === "offline")
+    ? "offline"
+    : providers.length > 0 && providers.every((provider) => provider.status === "ok")
+      ? "ok"
+      : "checking";
+  const agentMode = systemStatus?.llm_enabled && systemStatus?.llm_configured
+    ? "LLM on"
+    : "Rules only";
 
   return (
     <header className="topbar">
@@ -44,6 +54,14 @@ export default function Topbar({ route, theme = "light", onToggleTheme, onOpenMo
         <div>
           <div className="topbar-breadcrumb">{meta.section}</div>
           <h1 className="topbar-title">{title}</h1>
+          <div className="system-status-strip" role="status" aria-label="System operating status">
+            <span className="system-status-item">Agents: {agentMode}</span>
+            <span className="system-status-item">
+              Dispatch: {systemStatus?.dispatch_mode || "checking"}
+              {systemStatus?.dispatch_paused ? " (paused)" : ""}
+            </span>
+            <span className={`system-status-item system-status-feed-${feedState}`}>Feeds: {feedState}</span>
+          </div>
         </div>
       </div>
 

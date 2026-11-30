@@ -36,6 +36,10 @@ const NAV_GROUPS = [
       { id: "history", label: "Activity History", path: "#/history", icon: "history" },
     ],
   },
+  {
+    heading: "SYSTEM",
+    items: [{ id: "settings", label: "AI Settings", path: "#/settings", icon: "cpu" }],
+  },
 ];
 
 export default function Sidebar({
@@ -45,7 +49,7 @@ export default function Sidebar({
   onToggleCollapse,
   onCloseMobile,
 }) {
-  const { health, incidents, resources, recommendations } = useData();
+  const { health, systemStatus, incidents, resources, recommendations } = useData();
 
   const counts = {
     incidents: incidents.data.length,
@@ -55,7 +59,7 @@ export default function Sidebar({
 
   const activeNavId = route.name === "incident" ? "incidents" : route.name;
   const appVersion =
-    health.info?.version || (typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "0.1.0");
+    systemStatus?.app_version || health.info?.version || (typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "0.1.0");
 
   function handleNav(path) {
     navigate(path);

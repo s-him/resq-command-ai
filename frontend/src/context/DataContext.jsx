@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { API_BASE_URL } from "../config";
 import { getHealth } from "../services/healthService";
+import { getSystemStatus } from "../services/systemService";
 import { getAreaPriority, getIncidentHistory, getPriorityQueue, listIncidents } from "../services/incidentService";
 import { listResources } from "../services/resourceService";
 import { listAlertSources, listAlerts } from "../services/alertService";
@@ -15,6 +16,7 @@ const initialSlice = (data) => ({ data, loading: true, error: null });
  */
 export function DataProvider({ children }) {
   const [health, setHealth] = useState({ state: "checking", info: null, checkedAt: null, error: null });
+  const [systemStatus, setSystemStatus] = useState(null);
   const [liveStatus, setLiveStatus] = useState("connecting");
   const [priority, setPriority] = useState(initialSlice(null));
   const [areaPriority, setAreaPriority] = useState(initialSlice(null));
@@ -84,7 +86,7 @@ export function DataProvider({ children }) {
       setFeedSources((s) => ({ ...s, loading: true }));
       setResponsePlans((s) => ({ ...s, loading: true }));
 
-      const [p, i, r, a, alertResult, planResult, feedSourceResult] = await Promise.allSettled([
+      const [p, i, r, a, alertResult, planResult, feedSourceResult, systemStatusResult] = await Promise.allSettled([
         getPriorityQueue(),
         listIncidents(),
         listResources(),
@@ -92,6 +94,7 @@ export function DataProvider({ children }) {
         listAlerts({ limit: 100 }),
         listResponsePlans(),
         listAlertSources(),
+        getSystemStatus(),
       ]);
 
       if (p.status === "fulfilled") setPriority({ data: p.value, loading: false, error: null });
@@ -116,11 +119,13 @@ export function DataProvider({ children }) {
       if (feedSourceResult.status === "fulfilled") setFeedSources({ data: feedSourceResult.value, loading: false, error: null });
       else setFeedSources((s) => ({ ...s, loading: false, error: feedSourceResult.reason }));
 
+      if (systemStatusResult.status === "fulfilled") setSystemStatus(systemStatusResult.value);
+
       if (i.status === "fulfilled") await loadHistories(i.value);
       else setHistories((s) => ({ ...s, loading: false, error: i.reason }));
 
       await healthCheck;
-      if ([p, i, r, a, alertResult, planResult, feedSourceResult].every((result) => result.status === "fulfilled")) {
+      if ([p, i, r, a, alertResult, planResult, feedSourceResult, systemStatusResult].every((result) => result.status === "fulfilled")) {
         setLastUpdated(new Date());
       }
     } finally {
@@ -212,6 +217,7 @@ export function DataProvider({ children }) {
 
   const value = {
     health,
+    systemStatus,
     liveStatus,
     priority,
     areaPriority,

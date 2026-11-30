@@ -14,6 +14,7 @@ const Incidents = lazy(() => import("./pages/Incidents"));
 const Recommendations = lazy(() => import("./pages/Recommendations"));
 const Resources = lazy(() => import("./pages/Resources"));
 const ResponsePlans = lazy(() => import("./pages/ResponsePlans"));
+const AISettings = lazy(() => import("./pages/AISettings"));
 
 function RoutedWorkspace({ route, onOpenCreateIncident }) {
   switch (route.name) {
@@ -33,6 +34,8 @@ function RoutedWorkspace({ route, onOpenCreateIncident }) {
       return <Alerts />;
     case "history":
       return <ActivityHistory />;
+    case "settings":
+      return <AISettings />;
     default:
       return (
         <div className="surface-card">

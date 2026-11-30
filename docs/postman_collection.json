@@ -1132,6 +1132,66 @@
           }
         }
       ]
+    },
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Clear Gemini Llm",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/system/llm/gemini",
+            "description": "Clear a UI-configured Gemini key from memory; environment settings may still apply."
+          }
+        },
+        {
+          "name": "Configure Gemini Llm",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/system/llm/gemini",
+            "description": "Verify and configure Gemini for this backend process without persisting its key.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get System Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/system/status",
+            "description": "Expose operational flags without exposing secrets or provider error details."
+          }
+        }
+      ]
     }
   ],
   "variable": [

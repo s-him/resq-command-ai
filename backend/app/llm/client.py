@@ -5,6 +5,7 @@ parsed and validated before it can be consumed by an agent.
 """
 
 import json
+import re
 from typing import Any, Callable, TypeVar
 
 import httpx
@@ -91,10 +92,24 @@ class LLMClient:
             "comments, or prose outside JSON. The object must satisfy this "
             f"JSON schema:\n{json.dumps(schema, ensure_ascii=False)}"
         )
+        response_format: dict[str, Any]
+        if str(settings.get("provider", "")).strip().lower() == "gemini":
+            # Gemini's OpenAI-compatible API supports JSON Schema structured output.
+            response_format = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": response_model.__name__.lower(),
+                    "strict": True,
+                    "schema": schema,
+                },
+            }
+        else:
+            response_format = {"type": "json_object"}
+
         payload = {
             "model": model,
             "temperature": 0,
-            "response_format": {"type": "json_object"},
+            "response_format": response_format,
             "messages": [
                 {"role": "system", "content": strict_prompt},
                 {
@@ -103,6 +118,8 @@ class LLMClient:
                 },
             ],
         }
+        if str(settings.get("provider", "")).strip().lower() == "gemini":
+            payload["reasoning_effort"] = "low"
         headers = {"Content-Type": "application/json"}
         api_key = str(settings.get("api_key", "")).strip()
         if api_key:
@@ -119,6 +136,30 @@ class LLMClient:
         except httpx.TimeoutException as exc:
             raise LLMTimeoutError(
                 f"LLM request timed out after {timeout_seconds:g} seconds."
+            ) from exc
+        except httpx.HTTPStatusError as exc:
+            # Provider responses are useful for diagnosis, but credentials must
+            # never be reflected back to the settings page or into an error.
+            try:
+                error_body = exc.response.json()
+                # Gemini's compatibility endpoint can return its error as a
+                # one-element JSON array rather than the usual OpenAI object.
+                if isinstance(error_body, list) and error_body:
+                    error_body = error_body[0]
+                provider_error = error_body.get("error", {}) if isinstance(error_body, dict) else {}
+                provider_message = provider_error.get("message", "") if isinstance(provider_error, dict) else ""
+            except ValueError:
+                provider_message = ""
+            safe_message = str(provider_message or "No provider error message supplied.")[:400]
+            if api_key:
+                safe_message = safe_message.replace(api_key, "[redacted]")
+            safe_message = re.sub(r"AIza[0-9A-Za-z_-]{20,}", "[redacted]", safe_message)
+            raise LLMRequestError(
+                f"Gemini returned HTTP {exc.response.status_code}: {safe_message}"
+            ) from exc
+        except httpx.RequestError as exc:
+            raise LLMRequestError(
+                f"Connection to the LLM provider failed ({type(exc).__name__})."
             ) from exc
         except httpx.HTTPError as exc:
             raise LLMRequestError(

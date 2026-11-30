@@ -3,6 +3,19 @@ set -Eeuo pipefail
 
 # Run from the cloned repository root: ./run.sh
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+DEMO_MODE=false
+while (($#)); do
+  case "$1" in
+    --demo) DEMO_MODE=true ;;
+    *) echo "Unknown option: $1"; echo "Usage: ./run.sh [--demo]"; exit 2 ;;
+  esac
+  shift
+done
+
+if [[ "$DEMO_MODE" == true ]]; then
+  # Explicitly opt in only for this launch; normal startup keeps the gate closed.
+  export RESQ_ALLOW_AUTO_DISPATCH=true
+fi
 BACKEND_DIR="$ROOT_DIR/backend"
 FRONTEND_DIR="$ROOT_DIR/frontend"
 VENV_DIR="$BACKEND_DIR/.venv"
@@ -42,11 +55,18 @@ if [[ ! -f .env && -f .env.example ]]; then
   cp .env.example .env
 fi
 
+if [[ "$DEMO_MODE" == true ]]; then
+  echo "==> SIMULATED AUTO DEMO MODE: preparing cyclone inventory and virtual assignments..."
+  (cd "$BACKEND_DIR" && "$VENV_DIR/bin/python" scripts/seed_demo.py cyclone --auto)
+  echo "==> Demo data is synthetic; AUTO creates virtual database assignments only."
+fi
+
 echo "==> Starting ResQ Command..."
 echo "Backend:  http://127.0.0.1:8000"
 echo "API docs: http://127.0.0.1:8000/docs"
 echo "Frontend: http://localhost:5173"
 echo "Press Ctrl+C to stop both servers."
+if [[ "$DEMO_MODE" == true ]]; then echo "Mode: SIMULATED AUTO DEMO (severity threshold + pause switch + audit log)"; fi
 echo
 
 BACKEND_PID=""

@@ -546,7 +546,7 @@ export default function IncidentDetails({ incidentId }) {
                         <div className="agent-result-title">
                           <span className="agent-step-number">{index + 1}</span>
                           <strong>{agent.name}</strong>
-                          <StatusBadge status={agent.mode} />
+                          <span className={`agent-mode-badge agent-mode-${agent.mode}`}>{agent.mode === "llm" ? "LLM" : "Rules"}</span>
                         </div>
                         <span className="text-muted tabular">{agent.duration_ms} ms · {Math.round(agent.confidence * 100)}% confidence</span>
                       </div>

@@ -1,6 +1,15 @@
 @echo off
 setlocal
 title ResQ Command Launcher
+set "DEMO_MODE=0"
+if "%~1"=="" goto args_done
+if /I "%~1"=="--demo" goto demo_arg
+goto invalid_args
+:demo_arg
+set "DEMO_MODE=1"
+shift
+if not "%~1"=="" goto invalid_args
+:args_done
 
 rem Run this file from any location. All paths are resolved relative to this file.
 set "ROOT_DIR=%~dp0"
@@ -72,11 +81,26 @@ if not exist "%FRONTEND_DIR%\.env" if exist "%FRONTEND_DIR%\.env.example" (
     if errorlevel 1 goto setup_failed
 )
 
+if "%DEMO_MODE%"=="1" (
+    set "RESQ_ALLOW_AUTO_DISPATCH=true"
+    echo.
+    echo SIMULATED AUTO DEMO MODE: preparing cyclone inventory and virtual assignments...
+    pushd "%BACKEND_DIR%"
+    "%VENV_PYTHON%" scripts\seed_demo.py cyclone --auto
+    if errorlevel 1 (
+        popd
+        goto setup_failed
+    )
+    popd
+    echo Demo data is synthetic; AUTO creates virtual database assignments only.
+)
+
 echo.
 echo [4/4] Starting ResQ Command...
 echo Backend:  http://127.0.0.1:8000
 echo API docs: http://127.0.0.1:8000/docs
 echo Dashboard: http://127.0.0.1:5173
+if "%DEMO_MODE%"=="1" echo Mode: SIMULATED AUTO DEMO (severity threshold + pause switch + audit log)
 echo.
 
 rem Keep each server in its own window so closing one does not kill the other.
@@ -100,6 +124,10 @@ echo Close both ResQ Command server windows to stop the application.
 echo.
 pause
 exit /b 0
+
+:invalid_args
+echo ERROR: Unknown option. Usage: run.bat [--demo]
+goto failed
 
 :missing_files
 echo ERROR: backend or frontend files are missing.

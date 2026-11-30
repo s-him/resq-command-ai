@@ -22,6 +22,8 @@ from app import (
 )
 from app.alert_sources import NormalizedAlert
 from app.event_hub import publish_event
+from app.config import auto_dispatch_allowed
+from app.dispatch_schemas import DispatchSettingsUpdate
 from app.schemas import (
     AvailabilityStatus,
     HazardType,
@@ -467,3 +469,30 @@ def run_demo_scenario(scenario: str) -> dict[str, Any]:
         "message": message,
         "disclaimer": DISCLAIMER,
     }
+
+
+def run_auto_demo_scenario(scenario: str) -> dict[str, Any]:
+    """Prepare the named demo inventory, enable guarded AUTO, then run the scenario.
+
+    This helper is only for an explicitly requested simulated demo. Normal
+    application startup and the regular seed command continue to use MANUAL.
+    """
+    if scenario not in _SCENARIOS:
+        raise ValueError("scenario must be cyclone, flood, or earthquake")
+    if not auto_dispatch_allowed():
+        raise ValueError(
+            "AUTO demo requires RESQ_ALLOW_AUTO_DISPATCH=true; no mode change was made."
+        )
+
+    # Seed the scenario pools before changing the saved dispatch mode, so the
+    # first incident cannot be automatically assigned against an empty inventory.
+    _ensure_demo_resources(scenario, _SCENARIOS[scenario])
+    dispatch_settings_repository.update_dispatch_settings(
+        DispatchSettingsUpdate(
+            mode="auto",
+            paused=False,
+            minimum_severity="High",
+        ),
+        actor="demo-launcher",
+    )
+    return run_demo_scenario(scenario)

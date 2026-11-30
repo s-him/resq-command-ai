@@ -2,6 +2,8 @@
 
 Test files are in `backend/tests/`; code paths are relative to the repository root.
 
+See [VIVA_NOTES.md](VIVA_NOTES.md) for the five-sentence project-statement mapping, architecture summary, limitations and likely viva Q&A.
+
 | ID | Requirement | Code | Test evidence |
 |---|---|---|---|
 | FR-1 | Create/view incidents with optional operator-reported vulnerable groups | backend/app/routers/incidents.py, backend/app/schemas.py, migration 015, incident form/details | test_incidents.py, test_database.py |
@@ -17,6 +19,7 @@ Test files are in `backend/tests/`; code paths are relative to the repository ro
 | NFR-5 | Explain ranking and recommendations | priority, severity-factor and recommendation explanations | `test_prioritization.py`, `test_severity.py` |
 | NFR-6 | Continue serving saved alerts during provider outages and expose per-provider health | backend/app/alert_service.py, backend/app/main.py, backend/app/routers/alerts.py, Alerts/dashboard panels | test_alerts_api.py, test_alert_sources.py |
 | NFR-7 | Export a portable API client collection and safely smoke-test optional LLM agents | backend/scripts/export_postman.py, backend/scripts/llm_smoke_test.py, docs/postman_collection.json | test_postman_export.py, test_llm_smoke_test.py |
+| NFR-8 | Expose safe LLM, dispatch and provider status to operators | backend/app/routers/system.py, frontend/src/pages/AISettings.jsx, frontend/src/services/llmSettingsService.js, frontend/src/components/layout/Topbar.jsx | test_system_status.py, test_llm_client.py, frontend production build |
 
 ## Synopsis agents
 
@@ -54,6 +57,8 @@ description/location keyword fallback and do not change the 5-point factor maxim
 ## API additions and state behavior
 
 - GET /api/alerts/sources — per-provider sync state, offline timestamp, failure count and retry delay.
+- GET /api/system/status — safe LLM enabled/configured flags, provider/model name, GDACS/USGS health, AUTO gate, dispatch mode/pause state and application version; never returns the API key.
+- POST /api/system/llm/gemini — verifies a submitted Gemini credential and activates it in backend process memory only. DELETE /api/system/llm/gemini clears that in-memory override.
 - POST /api/recommendations/{recommendation_id}/decision — HTTP 409 when current stock cannot fully cover approval.
 - POST /api/incidents — optional vulnerable_groups list.
 - POST /api/demo/simulate — repeatable cyclone, flood and earthquake scenarios.
@@ -79,4 +84,14 @@ records and are not stored.
 **Academic prototype. Demo data is simulated. AUTO assignments are virtual dispatch only.
 This system is not for real emergencies.** It does not contact emergency services, send
 real responders or vehicles, or verify resource availability. The LLM layer is optional
-and disabled by default.
+and disabled by default. The automatic dispatch simulation is supervised by a severity
+threshold, pause switch and audit log; normal startup remains MANUAL and assignments
+are virtual only.
+
+## Release verification
+
+Run `scripts/verify_all.sh` (or `scripts/verify_all.ps1` on Windows) to install/use the
+backend venv, run pytest and frontend build, exercise incident/recommendation approval
+including stale-stock HTTP 409, run the cyclone scenario in guarded AUTO using an
+isolated database, read `/api/system/status`, regenerate the Postman collection and
+compare it to the committed JSON.

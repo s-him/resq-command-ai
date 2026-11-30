@@ -1,6 +1,6 @@
 # Autonomous Multi-Agent Disaster Relief & Emergency Dispatch Engine
 
-**Final project report (draft)** · GLA University · B.Tech CS (AI/ML) · 2026-2027
+**Final project report (draft · release 0.12.0)** · GLA University · B.Tech CS (AI/ML) · 2026-2027
 
 > ACADEMIC PROTOTYPE | DEMO DATA IS SIMULATED | AUTO DISPATCH IS VIRTUAL | NOT FOR REAL EMERGENCIES
 
@@ -12,7 +12,7 @@
 
 ## 1. Abstract
 
-This academic prototype supports reports for hazards such as cyclones, floods and earthquakes. It integrates GDACS/USGS public alerts with manually entered reports, runs five incident agents, calculates rule-based severity, prioritises affected areas, and recommends rescue teams, ambulances, shelters and supplies. Recommendation approval revalidates current stock. Optional AUTO creates virtual assignments only. A real-time React dashboard presents alerts, incident/resource locations, availability and simulated response operations through SSE. It is not connected to real emergency services.
+This academic prototype supports reports for hazards such as cyclones, floods and earthquakes. It integrates GDACS/USGS public alerts with manually entered reports, runs five incident agents, calculates rule-based severity, prioritises affected areas, and recommends rescue teams, ambulances, shelters and supplies. Recommendation approval revalidates current stock. The supervised automatic dispatch simulation creates virtual assignments only. A real-time React dashboard presents alerts, incident/resource locations, availability and simulated response operations through SSE. It is not connected to real emergency services.
 
 ## 2. Problem and objectives
 
@@ -34,8 +34,9 @@ receives refresh signals through Server-Sent Events.
 | Resource Allocation | Matches needs to available stock |
 | Notification | Prepares alerts and the operator summary |
 
-An optional OpenAI-compatible language model can add explanatory text and draft
-suggestions. It is off by default and cannot change scores, ranking or allocations.
+An optional LLM can add advisory agent suggestions. The AI Settings page can configure Gemini for the current backend process after a successful connection test; alternatively, environment configuration can be used. LLM output cannot change scores, ranking or allocations.
+The automatic dispatch simulation is supervised by a severity threshold, pause
+switch and audit log; normal startup remains MANUAL.
 
 ## 4. Workflow
 
@@ -47,7 +48,7 @@ suggestions. It is off by default and cannot change scores, ranking or allocatio
    reserves stock in the simulation ledger.
 6. Alerts update and the actions are recorded.
 
-AUTO simulation remains available as an explicit opt-in. It creates only virtual database assignments and reservations; no real responder, ambulance or shelter is dispatched.
+The automatic dispatch simulation is a first-class, explicitly gated demo path supervised by a severity threshold, emergency pause switch and audit log. It creates only virtual database assignments and reservations; no real responder, ambulance or shelter is dispatched. Normal startup remains MANUAL.
 
 ## 5. Method
 
@@ -71,7 +72,7 @@ Git and GitHub.
 
 ## 7. Testing
 
-On 27 November 2026, 282 backend tests passed (one existing Starlette/httpx deprecation warning) and the frontend production build passed. See TEST_REPORT.md for coverage and manual verification limitations.
+On 30 November 2026, 290 backend tests passed (one existing Starlette/httpx deprecation warning) and the frontend production build passed. The one-command release verifier also passed its isolated API acceptance flow and Postman collection consistency check. Human browser checks, the live-provider LLM smoke test, and the three-classmate usability review remain outstanding; see TEST_REPORT.md.
 See `TEST_REPORT.md` for coverage and gaps. The classmate usability review is pending.
 
 ## 8. Screenshots

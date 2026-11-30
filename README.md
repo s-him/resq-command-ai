@@ -51,9 +51,13 @@ This repository contains a full-stack academic decision-support prototype:
 │   ├── examples/                    # Sample JSON request payloads for curl/PowerShell demos
 │   ├── scripts/export_postman.py    # Generate docs/postman_collection.json from app.openapi()
 │   ├── scripts/llm_smoke_test.py    # Optional configured-provider smoke test
-│   ├── tests/                       # Backend pytest suite (282 tests at this revision; temporary SQLite DBs)
+│   ├── tests/                       # Backend pytest suite (290 tests at this revision; temporary SQLite DBs)
 │   ├── requirements.txt             # Python dependencies
 │   └── README.md                    # Detailed backend API & database schema reference
+├── scripts/
+│   ├── verify_all.sh               # Linux release verification gate
+│   └── verify_all.ps1              # Windows PowerShell release verification gate
+├── CHANGELOG.md                    # Versioned release history
 ├── frontend/
 │   ├── src/
 │   │   ├── config.js                # Central API_BASE_URL configuration (VITE_API_BASE_URL)
@@ -79,7 +83,10 @@ docs/postman_collection.json is a Postman v2.1 collection generated from the cur
 
 ## Project documents
 
-- [Requirement traceability (FR-1–7, NFR-1–7)](docs/TRACEABILITY.md)
+- [Requirement traceability (FR/NFR mapping)](docs/TRACEABILITY.md)
+- [Viva notes and architecture mapping](docs/VIVA_NOTES.md)
+- [Gemini configuration notes](backend/app/llm/README.md)
+- [Changelog](CHANGELOG.md)
 - [Test report](docs/TEST_REPORT.md)
 - [Postman API collection](docs/postman_collection.json) — import into Postman; generated from FastAPI OpenAPI.
 - [Usability review form](docs/USABILITY_REVIEW.md)
@@ -221,7 +228,44 @@ uvicorn app.main:app --reload
 
 ---
 
+## Gemini API configuration
+
+Open **AI Settings** in the sidebar to enter a Gemini API key and model. The page makes a small live request to verify the key before activating Gemini for subsequent agent runs. The credential is held in backend process memory only; it is never returned to the browser, written to a file/database, or stored in localStorage. Re-enter it after restarting the backend. This app has no login/roles, so use the settings page only from a trusted local browser and do not expose the service to an untrusted network.
+
+The Gemini adapter reuses the existing `httpx` client and the official OpenAI-compatible Gemini chat endpoint; no extra Python or JavaScript dependency is added. The model defaults to `gemini-3.8-flash` and can be changed in the page.
+
+## Viva and implementation mapping
+
+See [docs/VIVA_NOTES.md](docs/VIVA_NOTES.md) for sentence-by-sentence mapping of the
+project statement to code, API endpoints, test evidence and screenshots, plus the
+architecture summary, honest limitations and likely viva questions. The matching
+implementation matrix is also in [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
+
+Current release version: **0.12.0** (shown in the sidebar and `GET /api/system/status`). The backend suite has **290 tests**.
+See [CHANGELOG.md](CHANGELOG.md) for this release’s changes.
+
 ## Running Automated Checks & Production Build
+
+For the full release gate, run the one-command verifier from the repository root:
+
+~~~bash
+./scripts/verify_all.sh
+~~~
+
+On Windows PowerShell:
+
+~~~powershell
+.\scripts\verify_all.ps1
+~~~
+
+The verifier creates or reuses `backend/.venv`, installs the pinned project
+requirements, runs pytest and the frontend production build, then executes an
+in-process API flow against disposable SQLite files: incident creation, competing
+recommendations, successful approval, stale-stock HTTP 409, AUTO cyclone simulation
+with the explicit safety gate, and `/api/system/status`. Finally it regenerates
+`docs/postman_collection.json` and fails if the generated file differs from the
+committed collection. The acceptance flow disables live feed sync and LLM calls; it
+uses no credentials and does not touch the normal application database.
 
 ### Backend Test Suite (`pytest`)
 Each test in `backend/tests/` uses its own temporary SQLite file (`tmp_path`), so running `pytest` never modifies `backend/data/relief.db`:
@@ -413,7 +457,7 @@ A separate incident-level workflow now runs five named agents in order: **Monito
 - **ResourceAllocationAgent** calls the existing nearest/available-resource matcher and reports its assignments and shortfalls. LLM text cannot change resource IDs or quantities.
 - **NotificationAgent** prepares the high-severity alert, summarizes the validated outputs and states the next human review step. Database triggers record every action in `action_log`.
 
-Every new report (manual, promoted or demo) runs the five-agent pipeline. In MANUAL mode it receives a pending recommendation for operator review and approval. Only when AUTO is explicitly enabled by the backend environment can qualifying incidents create virtual assignments without that manual decision; no physical stock is changed and no real responder is contacted.
+Every new report (manual, promoted or demo) runs the five-agent pipeline. In MANUAL mode it receives a pending recommendation for operator review and approval. The automatic dispatch simulation is supervised by a severity threshold, pause switch and audit log. Only qualifying incidents create virtual database assignments when the explicit environment gate is enabled; no physical stock is changed and no real responder is contacted.
 
 Each run stores input summary, agent output, mode (llm or rules), rationale, confidence field, per-agent duration, total duration, and generation time. The confidence field is a prototype display value, not a calibrated probability.
 
@@ -466,7 +510,7 @@ uvicorn app.main:app --reload
 
 Every provider response must be JSON and pass its agent's Pydantic schema. A disabled provider, missing configuration, HTTP error, timeout, malformed JSON, or schema-validation failure triggers deterministic fallback. Do not put real API keys in source control, screenshots, logs, or issue reports.
 
-**Safety boundary:** LLM output is a suggestion only. It cannot create/modify incidents, change severity scores or priority order, reserve stock, approve a recommendation, create a response plan, or dispatch resources. Phase 1 remains advisory; automatic simulated dispatch is a separate later phase and must retain explicit safety controls.
+**Safety boundary:** LLM output is a suggestion only. It cannot create/modify incidents, change severity scores or priority order, reserve stock, approve a recommendation, create a response plan, or dispatch resources. Phase 1 remains advisory; the automatic dispatch simulation is supervised by a severity threshold, pause switch and audit log. It creates virtual assignments only.
 
 
 ---
@@ -574,10 +618,10 @@ Every demo alert title, incident description/location, resource name/location, a
 ### Run it from the dashboard
 
 1. Start the backend and frontend using the Quick Start instructions above.
-2. The dispatch setting defaults to **MANUAL**, which is what the project demonstration should use. Only to show the optional AUTO simulation, start the backend with `RESQ_ALLOW_AUTO_DISPATCH=true`, then open **Dispatch Simulation**, switch the mode to **AUTO**, keep the emergency pause switch off, and save. The default threshold is High; the sample incidents are designed to qualify.
-3. Return to **Operational Overview**, choose Cyclone, Flood, or Earthquake, then select **Run demo scenario**.
-4. Watch the alerts, map, severity/priority queue, resource counts, agent activity and Active Rescue Operations panel update through the live event stream. The panel provides Complete and (for AUTO deployments) Recall actions.
-5. Switch back to **MANUAL** after the demonstration if you do not want subsequent qualifying reports to create virtual assignments.
+2. **MANUAL path:** open **Dispatch Simulation** and confirm the default mode is MANUAL. Create or open an incident, generate a resource recommendation, approve it, then create and approve a response plan. The plan records the virtual reservation and action history.
+3. Stop the MANUAL launcher. **AUTO path:** run `./run.sh --demo` (Windows: `run.bat --demo`). This explicitly opens the safety gate for that demo process, prepares the synthetic cyclone inventory, sets AUTO at the High severity threshold with the pause switch off, and runs the cyclone scenario. It is the automatic dispatch simulation, supervised by a severity threshold, pause switch and audit log.
+4. Watch the alerts, map, severity/area-priority queue, resource counts, agent activity and Active Rescue Operations panel update through SSE. Use the emergency pause switch to stop new AUTO assignments; the audit log shows the simulation decisions.
+5. Return to MANUAL after the demo if you do not want subsequent qualifying reports to create virtual assignments. AUTO creates virtual database assignments only; it does not send responders, move vehicles or change physical stock.
 
 ### API and command-line options
 
@@ -597,7 +641,7 @@ python backend/scripts/seed_demo.py flood
 python backend/scripts/seed_demo.py earthquake
 ~~~
 
-The script runs the same service as the API. It initializes migrations first, but it does not clear the database. Demo records remain in the selected database and should only be seeded into a development/demo database. To run it in AUTO mode, first set the dispatch mode to AUTO through the API or UI.
+The script runs the same service as the API. It initializes migrations first, but it does not clear the database. Demo records remain in the selected database and should only be seeded into a development/demo database. The regular command remains MANUAL. For an explicitly gated AUTO scenario, use `RESQ_ALLOW_AUTO_DISPATCH=true python backend/scripts/seed_demo.py cyclone --auto`; the inventory is prepared first, then AUTO is enabled and the cyclone scenario runs.
 
 ### Architecture at a glance
 
@@ -656,7 +700,7 @@ The existing external-alert assessment workflow is a separate explainable feed-q
 |---|---|---|
 | RELIEF_DATABASE_PATH | backend/data/relief.db | Override the SQLite database file |
 | RESQ_ALERT_AUTO_SYNC_ENABLED | true | Enable/disable background public-feed synchronization |
-| RESQ_ALLOW_AUTO_DISPATCH | false | Allow the optional AUTO simulation, which skips human review |
+| RESQ_ALLOW_AUTO_DISPATCH | false | Safety gate for the automatic dispatch simulation; must be explicitly enabled |
 | RESQ_GDACS_SYNC_INTERVAL_SECONDS | 360 | GDACS refresh interval; minimum 30 seconds |
 | RESQ_USGS_SYNC_INTERVAL_SECONDS | 60 | USGS refresh interval; minimum 30 seconds |
 | LLM_ENABLED | false | Explicitly opt in to provider calls |
@@ -675,7 +719,7 @@ No new runtime dependency is required for demo mode, SSE or visualization. The e
 | 2. Prioritize affected areas by urgency and people at risk | backend/app/prioritization.py, backend/app/routers/incidents.py, backend/app/schemas.py, frontend/src/components/dashboard/AreaPriorityTable.jsx, frontend/src/components/dashboard/PriorityQueueTable.jsx |
 | 3. Coordinate rescue teams, ambulances, shelters and supplies through dispatch workflows | backend/app/recommendations.py, backend/app/auto_dispatch_service.py, backend/app/auto_dispatch_repository.py, backend/app/response_plan_repository.py, backend/app/routers/dispatch.py, backend/app/routers/response_plans.py, frontend/src/pages/ResponsePlans.jsx |
 | 4. Real-time alerts, disaster locations, resource availability and operations | backend/app/event_hub.py, backend/app/routers/events.py, backend/app/routers/alerts.py, frontend/src/context/DataContext.jsx, frontend/src/components/incidents/IncidentMapPanel.jsx, frontend/src/components/dashboard/DashboardLivePanels.jsx, frontend/src/components/layout/Topbar.jsx |
-| One-click reproducible demonstration | backend/app/demo_service.py, backend/app/demo_schemas.py, backend/app/routers/demo.py, backend/scripts/seed_demo.py, frontend/src/services/demoService.js, frontend/src/pages/Dashboard.jsx |
+| One-click reproducible demonstration | backend/app/demo_service.py, backend/app/demo_schemas.py, backend/app/routers/demo.py, backend/scripts/seed_demo.py, run.sh, run.bat, frontend/src/services/demoService.js, frontend/src/pages/Dashboard.jsx |
 
 ### Honest limitations
 
@@ -688,8 +732,15 @@ No new runtime dependency is required for demo mode, SSE or visualization. The e
 
 ### Automated checks
 
-The GitHub Actions workflow .github/workflows/backend-tests.yml runs the backend pytest suite and the frontend production build (npm ci followed by npm run build) for pull requests to main. Recorded local results are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+The release workflow `.github/workflows/ci.yml` runs the backend pytest suite on Python 3.12 and the frontend production build on pushes and pull requests targeting `main`. The existing `backend-tests.yml` workflow is retained. Recorded local results are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
+
+### System status endpoint
+
+`GET /api/system/status` reports whether the LLM is enabled and configured (never the key),
+the configured model name, per-provider GDACS/USGS health, whether the AUTO safety gate
+is open, current dispatch mode and pause state, and the application version. The dashboard
+shows these operating states in the top bar.
 
 ### LLM smoke test
 
