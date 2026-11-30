@@ -177,6 +177,25 @@ h4 {
   min-width: 0;
 }
 
+.public-demo-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--warning-border);
+  border-radius: 10px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.public-demo-notice strong {
+  font-weight: 700;
+}
+
 .app-content {
   flex: 1;
   padding: 20px 24px 40px;

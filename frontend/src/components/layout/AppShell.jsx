@@ -38,6 +38,8 @@ export default function AppShell({ route, onOpenCreateIncident, children }) {
     setTheme((current) => (current === "light" ? "dark" : "light"));
   }
 
+  const publicDemoMode = import.meta.env.VITE_PUBLIC_DEMO_MODE === "true";
+
   return (
     <div className={`app-shell ${collapsed ? "sidebar-collapsed" : ""}`} data-theme={theme}>
       <Sidebar
@@ -58,6 +60,12 @@ export default function AppShell({ route, onOpenCreateIncident, children }) {
         />
 
         <main className="app-content" id="main-content">
+          {publicDemoMode && (
+            <aside className="public-demo-notice" role="status">
+              <strong>Public demo · Simulated only</strong>
+              <span>Use sample scenarios only. No real responders are contacted. Demo data may reset between visits.</span>
+            </aside>
+          )}
           {children}
         </main>
       </div>

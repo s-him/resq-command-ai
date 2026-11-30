@@ -7,9 +7,13 @@ Start the server (from the "backend" folder) with:
 
 import asyncio
 import logging
+import os
+import time
+from pathlib import Path
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -99,6 +103,45 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
+_PUBLIC_DEMO_REQUESTS: dict[str, tuple[float, int]] = {}
+_PUBLIC_DEMO_WINDOW_SECONDS = 60.0
+_PUBLIC_DEMO_MAX_REQUESTS = 120
+
+
+@app.middleware("http")
+async def public_demo_safety_guard(request, call_next):
+    """Keep public demo endpoints sandboxed and prevent provider/API-key abuse."""
+    if os.environ.get("RESQ_PUBLIC_DEMO_MODE", "false").strip().lower() in {"1", "true", "yes", "on"}:
+        path = request.url.path
+        if path == "/api/alerts/sync" or path.startswith("/api/system/llm"):
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "This action is disabled on the public demo. Use the local operator instance."},
+            )
+        if path == "/api/dispatch/settings" and request.method not in {"GET", "HEAD"}:
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "Dispatch settings are read-only on the public demo."},
+            )
+
+        # A modest per-instance guardrail for casual abuse; Vercel's edge
+        # protection remains the outer layer and this counter is not durable.
+        client_ip = request.headers.get("x-forwarded-for", "").split(",", 1)[0].strip()
+        client_ip = client_ip or (request.client.host if request.client else "unknown")
+        now = time.monotonic()
+        window_start, count = _PUBLIC_DEMO_REQUESTS.get(client_ip, (now, 0))
+        if now - window_start >= _PUBLIC_DEMO_WINDOW_SECONDS:
+            window_start, count = now, 0
+        if count >= _PUBLIC_DEMO_MAX_REQUESTS:
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Public demo rate limit reached. Wait a minute and try again."},
+                headers={"Retry-After": str(max(1, int(_PUBLIC_DEMO_WINDOW_SECONDS - (now - window_start))))},
+            )
+        _PUBLIC_DEMO_REQUESTS[client_ip] = (window_start, count + 1)
+    return await call_next(request)
+
 # Allow the local React dev server (Vite on port 5173) to call this API.
 app.add_middleware(
     CORSMiddleware,
@@ -130,8 +173,12 @@ app.include_router(demo.router)
 
 
 @app.get("/", tags=["Root"])
-def root() -> dict:
+def root():
     """Friendly landing message pointing to the docs and health check."""
+    if os.environ.get("VERCEL") == "1":
+        index_path = Path(__file__).resolve().parents[2] / "frontend" / "dist" / "index.html"
+        if index_path.is_file():
+            return FileResponse(index_path)
     return {
         "message": f"{APP_NAME} is running.",
         "docs": "/docs",
@@ -145,3 +192,23 @@ def root() -> dict:
         "agent_trace": "/api/incidents/{incident_id}/agent-trace",
     }
 
+
+
+@app.get("/{frontend_path:path}", include_in_schema=False)
+def serve_frontend_routes(frontend_path: str):
+    """Serve built React assets and SPA routes on Vercel's combined deployment."""
+    if os.environ.get("VERCEL") != "1":
+        raise HTTPException(status_code=404, detail="Not Found")
+    if frontend_path == "api" or frontend_path.startswith("api/") or frontend_path == "health":
+        raise HTTPException(status_code=404, detail="Not Found")
+
+    dist_dir = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+    index_path = dist_dir / "index.html"
+    requested_path = (dist_dir / frontend_path).resolve()
+    if dist_dir.resolve() not in requested_path.parents and requested_path != dist_dir.resolve():
+        raise HTTPException(status_code=404, detail="Not Found")
+    if requested_path.is_file():
+        return FileResponse(requested_path)
+    if index_path.is_file():
+        return FileResponse(index_path)
+    raise HTTPException(status_code=404, detail="Frontend build not found")

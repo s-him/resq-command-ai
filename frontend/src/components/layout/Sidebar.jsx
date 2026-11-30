@@ -145,9 +145,9 @@ export default function Sidebar({
             {!collapsed && <span>Academic Prototype · v{appVersion}</span>}
           </div>
           {!collapsed && (
-            <div className="sidebar-endpoint" title={API_BASE_URL}>
+            <div className="sidebar-endpoint" title={API_BASE_URL || "Same-origin API"}>
               <Icon name="database" size={13} />
-              <span className="tabular">{API_BASE_URL}</span>
+              <span className="tabular">{API_BASE_URL || "Same-origin API"}</span>
               <span className={`conn-dot conn-${health.state}`} />
             </div>
           )}
