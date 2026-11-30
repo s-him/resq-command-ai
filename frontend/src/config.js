@@ -7,11 +7,8 @@
  */
 const configuredApiBaseUrl = import.meta.env?.VITE_API_BASE_URL;
 
-// An explicitly empty value uses same-origin requests (Vite proxies /api locally).
-// Undefined keeps the production/default API origin.
-export const API_BASE_URL = (
-  configuredApiBaseUrl === undefined
-    ? "http://127.0.0.1:8000"
-    : configuredApiBaseUrl
-).replace(/\/$/, "");
+// Same-origin is the safe default for both local Vite (which proxies /api)
+// and Vercel (which routes /api to the FastAPI function). A localhost URL in
+// a production bundle points at the visitor's own computer, not our server.
+export const API_BASE_URL = (configuredApiBaseUrl ?? "").replace(/\/$/, "");
 
