@@ -1,5 +1,7 @@
 """Tests for the safe aggregate system-status endpoint."""
 
+import pytest
+
 
 def test_system_status_defaults_to_rules_manual_and_no_key(client, monkeypatch):
     monkeypatch.delenv("LLM_API_KEY", raising=False)
@@ -160,3 +162,30 @@ def test_public_demo_blocks_external_sync_and_gemini_configuration(client, monke
     assert gemini.status_code == 403
     assert dispatch_settings.status_code == 403
     assert "public demo" in sync.json()["detail"].lower()
+
+
+def test_public_demo_seeds_synthetic_scenarios_for_empty_function_instance(monkeypatch):
+    from app import demo_service
+    from app import incident_repository
+    from app import main as main_module
+
+    monkeypatch.setenv("RESQ_PUBLIC_DEMO_MODE", "true")
+    monkeypatch.setattr(incident_repository, "list_incidents", lambda: [])
+    seeded = []
+    monkeypatch.setattr(demo_service, "run_demo_scenario", seeded.append)
+
+    main_module._seed_public_demo_if_empty()
+
+    assert seeded == ["cyclone", "flood", "earthquake"]
+
+
+def test_public_demo_does_not_reseed_nonempty_instance(monkeypatch):
+    from app import demo_service
+    from app import incident_repository
+    from app import main as main_module
+
+    monkeypatch.setenv("RESQ_PUBLIC_DEMO_MODE", "true")
+    monkeypatch.setattr(incident_repository, "list_incidents", lambda: [object()])
+    monkeypatch.setattr(demo_service, "run_demo_scenario", lambda scenario: pytest.fail("unexpected reseed"))
+
+    main_module._seed_public_demo_if_empty()

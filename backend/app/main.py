@@ -34,6 +34,25 @@ from app.routers import actions, activity, alerts, assessments, demo, dispatch, 
 logger = logging.getLogger(__name__)
 
 
+def _seed_public_demo_if_empty() -> None:
+    """Seed synthetic records on each fresh serverless instance for a useful demo UI.
+
+    Vercel Functions do not provide durable local SQLite storage. Seeding each
+    empty instance keeps the public dashboard populated across cold starts while
+    clearly treating user edits as temporary demo state.
+    """
+    if os.environ.get("RESQ_PUBLIC_DEMO_MODE", "false").strip().lower() not in {"1", "true", "yes", "on"}:
+        return
+    if incident_repository.list_incidents():
+        return
+
+    from app.demo_service import run_demo_scenario
+
+    for scenario in ("cyclone", "flood", "earthquake"):
+        run_demo_scenario(scenario)
+    logger.info("Seeded synthetic public-demo scenarios on this function instance")
+
+
 async def _run_provider_sync_loop(source: str, interval_seconds: int) -> None:
     """Sync one provider in a worker thread, then wait for its next interval.
 
@@ -71,6 +90,7 @@ async def lifespan(app: FastAPI):
     """Code before `yield` runs when the server starts; code after runs on shutdown."""
     init_database()  # create/upgrade tables
     incident_repository.fill_missing_severity()  # score incidents saved before scoring existed
+    _seed_public_demo_if_empty()
 
     sync_tasks = []
     if ALERT_AUTO_SYNC_ENABLED:
