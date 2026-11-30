@@ -11,7 +11,7 @@
 
 | Check | Result |
 |---|---|
-| Backend tests (`pytest`) | **289 passed, 0 failed**, 1 existing Starlette/httpx deprecation warning |
+| Backend tests (`pytest`) | **290 passed, 0 failed**, 1 existing Starlette/httpx deprecation warning |
 | Frontend production build (`npm run build`) | Passed |
 | Upgrade of a database created by the previous code | Passed: records kept, history copied into the action log, foreign-key check clean |
 | Previously recorded browser walkthrough (headless Chromium, prior revision) | Passed for the steps below; not repeated for this release candidate |
@@ -39,10 +39,10 @@ test_alert_promotion 6; test_alert_sources 5; test_alerts_api 9; test_area_prior
 test_assessment_agents 12; test_assessments_api 4; test_database 12; test_decisions 13;
 test_demo_api 9; test_dispatch 8; test_event_hub 5; test_final_polish_contract 2;
 test_geo 8; test_health 2; test_incident_lifecycle 7; test_incidents 29;
-test_llm_client 7; test_llm_smoke_test 5; test_postman_export 2; test_prioritization 11;
+test_llm_client 8; test_llm_smoke_test 5; test_postman_export 2; test_prioritization 11;
 test_recommendations 10; test_resource_management 6; test_resources 21;
 test_response_plans 5; test_severity 46; test_synopsis_requirements 27; test_system_status 5.
-Total: **289 tests**.
+Total: **290 tests**.
 
 ## Sample scenarios
 

@@ -8,7 +8,8 @@ All notable project changes are recorded here.
 - AI Settings page for entering a Gemini API key, choosing the model, verifying the connection, and clearing the in-memory configuration.
 - Gemini uses Google's OpenAI-compatible chat-completions endpoint with Bearer authentication and JSON Schema output; the existing five-agent client and Pydantic validation remain in place.
 - API keys entered in the UI are held only in backend process memory, never returned by status APIs, stored in browser storage, written to files, or inserted into SQLite.
-- Backend suite now contains 289 tests; the Postman collection contains 56 requests.
+- Gemini connection failures now surface sanitized Google HTTP diagnostics without exposing the submitted API key.
+- Backend suite now contains 290 tests; the Postman collection contains 56 requests.
 
 ### Safety
 - A successful test request is required before Gemini is activated. The UI warns that this prototype has no login/roles and should not be exposed to untrusted networks. The key must be entered again after backend restart.

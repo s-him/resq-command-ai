@@ -51,7 +51,7 @@ This repository contains a full-stack academic decision-support prototype:
 │   ├── examples/                    # Sample JSON request payloads for curl/PowerShell demos
 │   ├── scripts/export_postman.py    # Generate docs/postman_collection.json from app.openapi()
 │   ├── scripts/llm_smoke_test.py    # Optional configured-provider smoke test
-│   ├── tests/                       # Backend pytest suite (289 tests at this revision; temporary SQLite DBs)
+│   ├── tests/                       # Backend pytest suite (290 tests at this revision; temporary SQLite DBs)
 │   ├── requirements.txt             # Python dependencies
 │   └── README.md                    # Detailed backend API & database schema reference
 ├── scripts/
@@ -241,7 +241,7 @@ project statement to code, API endpoints, test evidence and screenshots, plus th
 architecture summary, honest limitations and likely viva questions. The matching
 implementation matrix is also in [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
 
-Current release version: **0.12.0** (shown in the sidebar and `GET /api/system/status`). The backend suite has **289 tests**.
+Current release version: **0.12.0** (shown in the sidebar and `GET /api/system/status`). The backend suite has **290 tests**.
 See [CHANGELOG.md](CHANGELOG.md) for this release’s changes.
 
 ## Running Automated Checks & Production Build

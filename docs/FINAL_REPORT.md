@@ -72,7 +72,7 @@ Git and GitHub.
 
 ## 7. Testing
 
-On 30 November 2026, 289 backend tests passed (one existing Starlette/httpx deprecation warning) and the frontend production build passed. The one-command release verifier also passed its isolated API acceptance flow and Postman collection consistency check. Human browser checks, the live-provider LLM smoke test, and the three-classmate usability review remain outstanding; see TEST_REPORT.md.
+On 30 November 2026, 290 backend tests passed (one existing Starlette/httpx deprecation warning) and the frontend production build passed. The one-command release verifier also passed its isolated API acceptance flow and Postman collection consistency check. Human browser checks, the live-provider LLM smoke test, and the three-classmate usability review remain outstanding; see TEST_REPORT.md.
 See `TEST_REPORT.md` for coverage and gaps. The classmate usability review is pending.
 
 ## 8. Screenshots

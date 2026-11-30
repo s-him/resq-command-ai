@@ -94,10 +94,10 @@ def configure_gemini_llm(payload: GeminiConfigurationRequest) -> dict:
             detail="Gemini did not respond before the timeout. Check the model and try again.",
         ) from exc
     except LLMError as exc:
-        raise HTTPException(
-            status_code=502,
-            detail="Gemini connection failed. Check the API key, model name and API access.",
-        ) from exc
+        # LLMClient sanitizes provider messages and redacts credentials. Return
+        # that safe detail so invalid keys/models and unsupported parameters
+        # are distinguishable from timeouts.
+        raise HTTPException(status_code=502, detail=str(exc)[:500]) from exc
 
     set_runtime_llm_settings(
         {

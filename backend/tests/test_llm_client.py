@@ -154,3 +154,36 @@ def test_gemini_provider_uses_openai_compat_endpoint_bearer_and_json_schema():
     assert response_format["json_schema"]["strict"] is True
     assert response_format["json_schema"]["schema"] == ExampleReply.model_json_schema()
     assert seen["body"]["reasoning_effort"] == "low"
+
+
+def test_gemini_provider_error_is_reported_without_leaking_api_key():
+    from app.llm import LLMRequestError
+
+    secret = "AIza-this-is-a-test-secret-key-123456789"
+    def handler(request):
+        return httpx.Response(
+            403,
+            json=[{"error": {"message": f"API key {secret} is not authorized."}}],
+        )
+
+    gemini_settings = {
+        "enabled": True,
+        "provider": "gemini",
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "api_key": secret,
+        "model": "gemini-3.8-flash",
+        "timeout_seconds": 1.5,
+    }
+    client = LLMClient(
+        settings_provider=lambda: gemini_settings,
+        transport=httpx.MockTransport(handler),
+    )
+    with pytest.raises(LLMRequestError) as raised:
+        client.complete_json(
+            system_prompt="Return JSON only.",
+            user_payload={},
+            response_model=ExampleReply,
+        )
+    assert "HTTP 403" in str(raised.value)
+    assert "not authorized" in str(raised.value)
+    assert secret not in str(raised.value)
