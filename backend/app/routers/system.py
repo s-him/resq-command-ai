@@ -45,7 +45,10 @@ def _verify_gemini_connection(api_key: str, model: str) -> None:
         "contents": [{"role": "user", "parts": [{"text": 'Return exactly {"connected":true}.'}]}],
         "generationConfig": {
             "temperature": 0,
-            "maxOutputTokens": 32,
+            "maxOutputTokens": 16,
+            # Keep this tiny health probe out of Gemini 3.x default medium
+            # reasoning; provider guidance recommends LOW for short JSON tasks.
+            "thinkingConfig": {"thinkingLevel": "LOW"},
             "responseMimeType": "application/json",
             "responseSchema": {
                 "type": "OBJECT",
@@ -128,7 +131,11 @@ def configure_gemini_llm(payload: GeminiConfigurationRequest) -> dict:
     except LLMTimeoutError as exc:
         raise HTTPException(
             status_code=504,
-            detail="Gemini did not respond before the timeout. Check the model and try again.",
+            detail=(
+                "Gemini connection check timed out after 60 seconds. The key/model request reached "
+                "Gemini but no complete response arrived; this can indicate provider-side latency or "
+                "Free-tier capacity. Try again later or use a less-loaded supported model."
+            ),
         ) from exc
     except LLMError as exc:
         # LLMClient sanitizes provider messages and redacts credentials. Return

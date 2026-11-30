@@ -111,3 +111,36 @@ def test_clear_gemini_configuration_forgets_in_memory_key(client, monkeypatch):
     status = client.get("/api/system/status").json()
     assert status["llm_enabled"] is False
     assert status["llm_configured"] is False
+
+
+def test_gemini_connection_probe_uses_low_thinking_for_fast_health_check(monkeypatch):
+    from app.routers import system as system_router
+
+    captured = {}
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"candidates": [{"content": {"parts": [{"text": '{"connected":true}'}]}}]}
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def post(self, url, *, headers, json):
+            captured["body"] = json
+            return FakeResponse()
+
+    monkeypatch.setattr(system_router.httpx, "Client", FakeClient)
+    system_router._verify_gemini_connection("AIza-test-key-never-returned", "gemini-3.8-flash")
+
+    assert captured["body"]["generationConfig"]["thinkingConfig"]["thinkingLevel"] == "LOW"
+    assert captured["body"]["generationConfig"]["maxOutputTokens"] == 16
