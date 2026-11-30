@@ -1132,6 +1132,25 @@
           }
         }
       ]
+    },
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Get System Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/system/status",
+            "description": "Expose operational flags without exposing secrets or provider error details."
+          }
+        }
+      ]
     }
   ],
   "variable": [

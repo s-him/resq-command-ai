@@ -223,6 +223,27 @@ uvicorn app.main:app --reload
 
 ## Running Automated Checks & Production Build
 
+For the full release gate, run the one-command verifier from the repository root:
+
+~~~bash
+./scripts/verify_all.sh
+~~~
+
+On Windows PowerShell:
+
+~~~powershell
+.\scripts\verify_all.ps1
+~~~
+
+The verifier creates or reuses `backend/.venv`, installs the pinned project
+requirements, runs pytest and the frontend production build, then executes an
+in-process API flow against disposable SQLite files: incident creation, competing
+recommendations, successful approval, stale-stock HTTP 409, AUTO cyclone simulation
+with the explicit safety gate, and `/api/system/status`. Finally it regenerates
+`docs/postman_collection.json` and fails if the generated file differs from the
+committed collection. The acceptance flow disables live feed sync and LLM calls; it
+uses no credentials and does not touch the normal application database.
+
 ### Backend Test Suite (`pytest`)
 Each test in `backend/tests/` uses its own temporary SQLite file (`tmp_path`), so running `pytest` never modifies `backend/data/relief.db`:
 
@@ -675,7 +696,7 @@ No new runtime dependency is required for demo mode, SSE or visualization. The e
 | 2. Prioritize affected areas by urgency and people at risk | backend/app/prioritization.py, backend/app/routers/incidents.py, backend/app/schemas.py, frontend/src/components/dashboard/AreaPriorityTable.jsx, frontend/src/components/dashboard/PriorityQueueTable.jsx |
 | 3. Coordinate rescue teams, ambulances, shelters and supplies through dispatch workflows | backend/app/recommendations.py, backend/app/auto_dispatch_service.py, backend/app/auto_dispatch_repository.py, backend/app/response_plan_repository.py, backend/app/routers/dispatch.py, backend/app/routers/response_plans.py, frontend/src/pages/ResponsePlans.jsx |
 | 4. Real-time alerts, disaster locations, resource availability and operations | backend/app/event_hub.py, backend/app/routers/events.py, backend/app/routers/alerts.py, frontend/src/context/DataContext.jsx, frontend/src/components/incidents/IncidentMapPanel.jsx, frontend/src/components/dashboard/DashboardLivePanels.jsx, frontend/src/components/layout/Topbar.jsx |
-| One-click reproducible demonstration | backend/app/demo_service.py, backend/app/demo_schemas.py, backend/app/routers/demo.py, backend/scripts/seed_demo.py, frontend/src/services/demoService.js, frontend/src/pages/Dashboard.jsx |
+| One-click reproducible demonstration | backend/app/demo_service.py, backend/app/demo_schemas.py, backend/app/routers/demo.py, backend/scripts/seed_demo.py, run.sh, run.bat, frontend/src/services/demoService.js, frontend/src/pages/Dashboard.jsx |
 
 ### Honest limitations
 
@@ -688,8 +709,15 @@ No new runtime dependency is required for demo mode, SSE or visualization. The e
 
 ### Automated checks
 
-The GitHub Actions workflow .github/workflows/backend-tests.yml runs the backend pytest suite and the frontend production build (npm ci followed by npm run build) for pull requests to main. Recorded local results are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+The release workflow `.github/workflows/ci.yml` runs the backend pytest suite on Python 3.12 and the frontend production build on pushes and pull requests targeting `main`. The existing `backend-tests.yml` workflow is retained. Recorded local results are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
+
+### System status endpoint
+
+`GET /api/system/status` reports whether the LLM is enabled and configured (never the key),
+the configured model name, per-provider GDACS/USGS health, whether the AUTO safety gate
+is open, current dispatch mode and pause state, and the application version. The dashboard
+shows these operating states in the top bar.
 
 ### LLM smoke test
 
