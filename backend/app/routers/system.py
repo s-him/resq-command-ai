@@ -16,7 +16,7 @@ from app.config import (
     get_llm_settings,
     set_runtime_llm_settings,
 )
-from app.llm.client import LLMError, LLMTimeoutError
+from app.llm.client import LLMError, LLMRequestError, LLMTimeoutError
 
 router = APIRouter(prefix="/api/system", tags=["System"])
 
