@@ -117,6 +117,8 @@ class LLMClient:
                 },
             ],
         }
+        if str(settings.get("provider", "")).strip().lower() == "gemini":
+            payload["reasoning_effort"] = "low"
         headers = {"Content-Type": "application/json"}
         api_key = str(settings.get("api_key", "")).strip()
         if api_key:

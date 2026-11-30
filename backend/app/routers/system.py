@@ -38,6 +38,8 @@ def _verify_gemini_connection(api_key: str, model: str) -> None:
         "base_url": GEMINI_OPENAI_BASE_URL,
         "api_key": api_key,
         "model": model,
+        # First-time Gemini model startup can exceed the normal interactive timeout.
+        "timeout_seconds": 45.0,
     }
     result = LLMClient(settings_provider=lambda: settings).complete_json(
         system_prompt=(
@@ -105,6 +107,8 @@ def configure_gemini_llm(payload: GeminiConfigurationRequest) -> dict:
             "base_url": GEMINI_OPENAI_BASE_URL,
             "api_key": api_key,
             "model": model,
+            # Gemini generation can be slower than the default 8-second timeout.
+            "timeout_seconds": 30.0,
         }
     )
     return {

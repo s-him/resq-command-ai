@@ -153,3 +153,4 @@ def test_gemini_provider_uses_openai_compat_endpoint_bearer_and_json_schema():
     assert response_format["type"] == "json_schema"
     assert response_format["json_schema"]["strict"] is True
     assert response_format["json_schema"]["schema"] == ExampleReply.model_json_schema()
+    assert seen["body"]["reasoning_effort"] == "low"
