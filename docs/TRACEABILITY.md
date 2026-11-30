@@ -79,4 +79,6 @@ records and are not stored.
 **Academic prototype. Demo data is simulated. AUTO assignments are virtual dispatch only.
 This system is not for real emergencies.** It does not contact emergency services, send
 real responders or vehicles, or verify resource availability. The LLM layer is optional
-and disabled by default.
+and disabled by default. The automatic dispatch simulation is supervised by a severity
+threshold, pause switch and audit log; normal startup remains MANUAL and assignments
+are virtual only.

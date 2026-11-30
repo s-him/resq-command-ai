@@ -36,6 +36,8 @@ receives refresh signals through Server-Sent Events.
 
 An optional OpenAI-compatible language model can add explanatory text and draft
 suggestions. It is off by default and cannot change scores, ranking or allocations.
+The automatic dispatch simulation is supervised by a severity threshold, pause
+switch and audit log; normal startup remains MANUAL.
 
 ## 4. Workflow
 
@@ -47,7 +49,7 @@ suggestions. It is off by default and cannot change scores, ranking or allocatio
    reserves stock in the simulation ledger.
 6. Alerts update and the actions are recorded.
 
-AUTO simulation remains available as an explicit opt-in. It creates only virtual database assignments and reservations; no real responder, ambulance or shelter is dispatched.
+The automatic dispatch simulation is a first-class, explicitly gated demo path supervised by a severity threshold, emergency pause switch and audit log. It creates only virtual database assignments and reservations; no real responder, ambulance or shelter is dispatched. Normal startup remains MANUAL.
 
 ## 5. Method
 
