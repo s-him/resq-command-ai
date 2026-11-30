@@ -12,6 +12,7 @@ const ROUTE_META = {
   recommendations: { section: "Operations", title: "Operator Decision Centre" },
   dispatch: { section: "Operations", title: "Dispatch Simulation & Controls" },
   history: { section: "Monitoring", title: "Activity & Audit History" },
+  settings: { section: "System", title: "AI Provider Settings" },
   notfound: { section: "Navigation", title: "Page Not Found" },
 };
 

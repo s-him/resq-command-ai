@@ -115,3 +115,41 @@ def test_disabled_client_never_calls_provider():
             user_payload={},
             response_model=ExampleReply,
         )
+
+
+def test_gemini_provider_uses_openai_compat_endpoint_bearer_and_json_schema():
+    seen = {}
+
+    def handler(request):
+        seen["url"] = str(request.url)
+        seen["authorization"] = request.headers.get("authorization")
+        seen["body"] = json.loads(request.content)
+        return completion('{"summary":"Gemini structured response"}')
+
+    gemini_settings = {
+        "enabled": True,
+        "provider": "gemini",
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "api_key": "AIza-mocked-gemini-key",
+        "model": "gemini-3.8-flash",
+        "timeout_seconds": 1.5,
+    }
+    client = LLMClient(
+        settings_provider=lambda: gemini_settings,
+        transport=httpx.MockTransport(handler),
+    )
+
+    result = client.complete_json(
+        system_prompt="Return a short summary.",
+        user_payload={"incident_id": 42},
+        response_model=ExampleReply,
+    )
+
+    assert result.summary == "Gemini structured response"
+    assert seen["url"] == "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+    assert seen["authorization"] == "Bearer AIza-mocked-gemini-key"
+    assert seen["body"]["model"] == "gemini-3.8-flash"
+    response_format = seen["body"]["response_format"]
+    assert response_format["type"] == "json_schema"
+    assert response_format["json_schema"]["strict"] is True
+    assert response_format["json_schema"]["schema"] == ExampleReply.model_json_schema()

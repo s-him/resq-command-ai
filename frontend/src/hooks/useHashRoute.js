@@ -20,7 +20,7 @@ export function parseHash(hash) {
     const id = Number(second);
     return Number.isInteger(id) && id > 0 ? { name: "incident", id, query } : { name: "notfound", query };
   }
-  if (["incidents", "resources", "recommendations", "alerts", "dispatch", "history"].includes(first) && !second) {
+  if (["incidents", "resources", "recommendations", "alerts", "dispatch", "history", "settings"].includes(first) && !second) {
     return { name: first, query };
   }
   return { name: "notfound", query };

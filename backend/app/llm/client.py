@@ -91,10 +91,24 @@ class LLMClient:
             "comments, or prose outside JSON. The object must satisfy this "
             f"JSON schema:\n{json.dumps(schema, ensure_ascii=False)}"
         )
+        response_format: dict[str, Any]
+        if str(settings.get("provider", "")).strip().lower() == "gemini":
+            # Gemini's OpenAI-compatible API supports JSON Schema structured output.
+            response_format = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": response_model.__name__.lower(),
+                    "strict": True,
+                    "schema": schema,
+                },
+            }
+        else:
+            response_format = {"type": "json_object"}
+
         payload = {
             "model": model,
             "temperature": 0,
-            "response_format": {"type": "json_object"},
+            "response_format": response_format,
             "messages": [
                 {"role": "system", "content": strict_prompt},
                 {

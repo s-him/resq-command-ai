@@ -15,6 +15,9 @@ sys.path.insert(0, str(BACKEND_DIR))
 os.environ["RESQ_ALERT_AUTO_SYNC_ENABLED"] = "false"
 os.environ["LLM_ENABLED"] = "false"
 os.environ.pop("LLM_API_KEY", None)
+os.environ.pop("LLM_PROVIDER", None)
+os.environ.pop("LLM_BASE_URL", None)
+os.environ.pop("LLM_MODEL", None)
 os.environ["RESQ_ALLOW_AUTO_DISPATCH"] = "true"
 
 from fastapi.testclient import TestClient  # noqa: E402

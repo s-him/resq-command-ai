@@ -12,7 +12,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 APP_NAME = "Autonomous Multi-Agent Disaster Relief & Emergency Dispatch Engine"
-APP_VERSION = "0.11.0"
+APP_VERSION = "0.12.0"
 APP_DESCRIPTION = (
     "Academic prototype for a college mini-project. "
     "Uses manually entered reports and read-only public alerts from GDACS and USGS. "
@@ -24,6 +24,23 @@ APP_DESCRIPTION = (
 # SQLite database file (project-relative by default; overridable via RELIEF_DATABASE_PATH).
 DATA_DIR = BASE_DIR / "data"
 DATABASE_PATH = Path(os.environ.get("RELIEF_DATABASE_PATH", DATA_DIR / "relief.db"))
+
+# Credentials configured from the local UI live only in backend process memory.
+# They are deliberately never written to .env, SQLite, or browser storage.
+_RUNTIME_LLM_SETTINGS: dict[str, object] | None = None
+GEMINI_OPENAI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+
+
+def set_runtime_llm_settings(settings: dict[str, object]) -> None:
+    """Replace process-local provider settings with a defensive copy."""
+    global _RUNTIME_LLM_SETTINGS
+    _RUNTIME_LLM_SETTINGS = dict(settings)
+
+
+def clear_runtime_llm_settings() -> None:
+    """Forget process-local credentials and fall back to environment settings."""
+    global _RUNTIME_LLM_SETTINGS
+    _RUNTIME_LLM_SETTINGS = None
 
 
 
@@ -72,11 +89,16 @@ def _read_positive_float(name: str, default: float, minimum: float = 0.1) -> flo
 
 
 def get_llm_settings() -> dict[str, object]:
-    """Return runtime LLM settings; defaults keep the application fully offline."""
-    return {
+    """Return live LLM settings; local UI credentials override env for this process."""
+    environment_settings: dict[str, object] = {
         "enabled": _read_bool("LLM_ENABLED", False),
+        "configured": bool(os.environ.get("LLM_API_KEY", "").strip()),
+        "provider": os.environ.get("LLM_PROVIDER", "openai-compatible").strip() or "openai-compatible",
         "base_url": os.environ.get("LLM_BASE_URL", "https://api.openai.com/v1").strip(),
         "api_key": os.environ.get("LLM_API_KEY", "").strip(),
         "model": os.environ.get("LLM_MODEL", "gpt-4o-mini").strip(),
         "timeout_seconds": _read_positive_float("LLM_TIMEOUT_SECONDS", 8.0),
     }
+    if _RUNTIME_LLM_SETTINGS is None:
+        return environment_settings
+    return {**environment_settings, **_RUNTIME_LLM_SETTINGS}

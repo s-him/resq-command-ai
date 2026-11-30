@@ -43,3 +43,71 @@ def test_system_status_reports_llm_and_auto_flags_without_leaking_key(client, mo
     assert body["dispatch_paused"] is False
     assert secret not in response.text
     assert "api_key" not in body
+
+
+def test_gemini_configuration_is_verified_and_never_returned(client, monkeypatch):
+    from app.routers import system as system_router
+
+    secret = "AIza-gemini-test-secret-never-return-this"
+    monkeypatch.setattr(system_router, "_verify_gemini_connection", lambda api_key, model: None)
+
+    configured = client.post(
+        "/api/system/llm/gemini",
+        json={"api_key": secret, "model": "gemini-4-hydrogen"},
+    )
+
+    assert configured.status_code == 200, configured.text
+    assert secret not in configured.text
+    assert configured.json()["storage"] == "backend-memory-until-restart"
+    status = client.get("/api/system/status")
+    assert status.status_code == 200
+    assert status.json()["llm_enabled"] is True
+    assert status.json()["llm_configured"] is True
+    assert status.json()["llm_provider"] == "gemini"
+    assert status.json()["llm_model"] == "gemini-4-hydrogen"
+    assert secret not in status.text
+
+
+def test_gemini_configuration_does_not_save_key_when_connection_fails(client, monkeypatch):
+    from app.routers import system as system_router
+    from app.llm.client import LLMRequestError
+
+    secret = "AIza-gemini-test-invalid-secret"
+
+    def failed_connection(api_key, model):
+        raise LLMRequestError("provider returned an error")
+
+    monkeypatch.setattr(system_router, "_verify_gemini_connection", failed_connection)
+    response = client.post(
+        "/api/system/llm/gemini",
+        json={"api_key": secret, "model": "gemini-4-hydrogen"},
+    )
+
+    assert response.status_code == 502
+    assert secret not in response.text
+    status = client.get("/api/system/status").json()
+    assert status["llm_enabled"] is False
+    assert status["llm_configured"] is False
+
+
+def test_clear_gemini_configuration_forgets_in_memory_key(client, monkeypatch):
+    from app.config import set_runtime_llm_settings
+
+    set_runtime_llm_settings(
+        {
+            "enabled": True,
+            "configured": True,
+            "provider": "gemini",
+            "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+            "api_key": "AIza-gemini-test-secret",
+            "model": "gemini-4-hydrogen",
+        }
+    )
+
+    cleared = client.delete("/api/system/llm/gemini")
+
+    assert cleared.status_code == 200
+    assert cleared.json()["configured"] is False
+    status = client.get("/api/system/status").json()
+    assert status["llm_enabled"] is False
+    assert status["llm_configured"] is False

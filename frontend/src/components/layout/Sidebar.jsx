@@ -36,6 +36,10 @@ const NAV_GROUPS = [
       { id: "history", label: "Activity History", path: "#/history", icon: "history" },
     ],
   },
+  {
+    heading: "SYSTEM",
+    items: [{ id: "settings", label: "AI Settings", path: "#/settings", icon: "cpu" }],
+  },
 ];
 
 export default function Sidebar({

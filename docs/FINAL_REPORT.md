@@ -1,6 +1,6 @@
 # Autonomous Multi-Agent Disaster Relief & Emergency Dispatch Engine
 
-**Final project report (draft · release 0.11.0)** · GLA University · B.Tech CS (AI/ML) · 2026-2027
+**Final project report (draft · release 0.12.0)** · GLA University · B.Tech CS (AI/ML) · 2026-2027
 
 > ACADEMIC PROTOTYPE | DEMO DATA IS SIMULATED | AUTO DISPATCH IS VIRTUAL | NOT FOR REAL EMERGENCIES
 
@@ -34,8 +34,7 @@ receives refresh signals through Server-Sent Events.
 | Resource Allocation | Matches needs to available stock |
 | Notification | Prepares alerts and the operator summary |
 
-An optional OpenAI-compatible language model can add explanatory text and draft
-suggestions. It is off by default and cannot change scores, ranking or allocations.
+An optional LLM can add advisory agent suggestions. The AI Settings page can configure Gemini for the current backend process after a successful connection test; alternatively, environment configuration can be used. LLM output cannot change scores, ranking or allocations.
 The automatic dispatch simulation is supervised by a severity threshold, pause
 switch and audit log; normal startup remains MANUAL.
 
@@ -73,7 +72,7 @@ Git and GitHub.
 
 ## 7. Testing
 
-On 30 November 2026, 285 backend tests passed (one existing Starlette/httpx deprecation warning) and the frontend production build passed. The one-command release verifier also passed its isolated API acceptance flow and Postman collection consistency check. Human browser checks, the live-provider LLM smoke test, and the three-classmate usability review remain outstanding; see TEST_REPORT.md.
+On 30 November 2026, 289 backend tests passed (one existing Starlette/httpx deprecation warning) and the frontend production build passed. The one-command release verifier also passed its isolated API acceptance flow and Postman collection consistency check. Human browser checks, the live-provider LLM smoke test, and the three-classmate usability review remain outstanding; see TEST_REPORT.md.
 See `TEST_REPORT.md` for coverage and gaps. The classmate usability review is pending.
 
 ## 8. Screenshots

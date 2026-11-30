@@ -51,7 +51,7 @@ This repository contains a full-stack academic decision-support prototype:
 │   ├── examples/                    # Sample JSON request payloads for curl/PowerShell demos
 │   ├── scripts/export_postman.py    # Generate docs/postman_collection.json from app.openapi()
 │   ├── scripts/llm_smoke_test.py    # Optional configured-provider smoke test
-│   ├── tests/                       # Backend pytest suite (285 tests at this revision; temporary SQLite DBs)
+│   ├── tests/                       # Backend pytest suite (289 tests at this revision; temporary SQLite DBs)
 │   ├── requirements.txt             # Python dependencies
 │   └── README.md                    # Detailed backend API & database schema reference
 ├── scripts/
@@ -85,6 +85,7 @@ docs/postman_collection.json is a Postman v2.1 collection generated from the cur
 
 - [Requirement traceability (FR/NFR mapping)](docs/TRACEABILITY.md)
 - [Viva notes and architecture mapping](docs/VIVA_NOTES.md)
+- [Gemini configuration notes](backend/app/llm/README.md)
 - [Changelog](CHANGELOG.md)
 - [Test report](docs/TEST_REPORT.md)
 - [Postman API collection](docs/postman_collection.json) — import into Postman; generated from FastAPI OpenAPI.
@@ -227,6 +228,12 @@ uvicorn app.main:app --reload
 
 ---
 
+## Gemini API configuration
+
+Open **AI Settings** in the sidebar to enter a Gemini API key and model. The page makes a small live request to verify the key before activating Gemini for subsequent agent runs. The credential is held in backend process memory only; it is never returned to the browser, written to a file/database, or stored in localStorage. Re-enter it after restarting the backend. This app has no login/roles, so use the settings page only from a trusted local browser and do not expose the service to an untrusted network.
+
+The Gemini adapter reuses the existing `httpx` client and the official OpenAI-compatible Gemini chat endpoint; no extra Python or JavaScript dependency is added. The model defaults to `gemini-3.8-flash` and can be changed in the page.
+
 ## Viva and implementation mapping
 
 See [docs/VIVA_NOTES.md](docs/VIVA_NOTES.md) for sentence-by-sentence mapping of the
@@ -234,7 +241,7 @@ project statement to code, API endpoints, test evidence and screenshots, plus th
 architecture summary, honest limitations and likely viva questions. The matching
 implementation matrix is also in [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
 
-Current release version: **0.11.0** (shown in the sidebar and `GET /api/system/status`).
+Current release version: **0.12.0** (shown in the sidebar and `GET /api/system/status`). The backend suite has **289 tests**.
 See [CHANGELOG.md](CHANGELOG.md) for this release’s changes.
 
 ## Running Automated Checks & Production Build

@@ -4504,3 +4504,71 @@ html[data-theme="dark"] {
   font-size: 0.78rem;
   font-weight: 600;
 }
+
+
+/* ---------- AI provider settings ---------- */
+.ai-provider-card {
+  max-width: 900px;
+}
+
+.ai-provider-mark {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  color: var(--primary);
+  background: var(--surface-secondary);
+  flex-shrink: 0;
+}
+
+.ai-current-status {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 24px;
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--surface-secondary);
+}
+
+.ai-current-status > div { display: grid; gap: 4px; min-width: 0; }
+.ai-status-label { color: var(--text-muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.ai-current-status strong { color: var(--text-primary); font-size: 13px; overflow-wrap: anywhere; }
+
+.ai-settings-form { display: grid; gap: 18px; max-width: 640px; }
+.ai-settings-form .form-field { display: grid; gap: 7px; }
+.ai-settings-form .form-label { color: var(--text-primary); font-size: 13px; font-weight: 600; }
+.ai-settings-form input { width: 100%; min-width: 0; }
+.ai-settings-form .form-hint { color: var(--text-muted); font-size: 11px; line-height: 1.5; }
+.ai-secret-input { display: flex; align-items: center; gap: 6px; }
+.ai-secret-input input { flex: 1; }
+.ai-settings-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.ai-settings-message { display: flex; align-items: flex-start; gap: 8px; border: 1px solid var(--border-color); border-radius: 9px; padding: 10px 12px; font-size: 12px; line-height: 1.5; }
+.ai-settings-message.is-error { color: var(--severity-critical-text); background: var(--severity-critical-bg); }
+.ai-settings-message.is-success { color: var(--severity-low-text); background: var(--severity-low-bg); }
+
+.ai-security-note {
+  max-width: 900px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1px solid var(--warning-border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+.ai-security-note p { margin: 5px 0 0; font-size: 12px; line-height: 1.6; }
+.ai-provider-help { max-width: 900px; }
+.ai-provider-help ol { padding-left: 20px; margin: 12px 0; color: var(--text-body); font-size: 13px; line-height: 1.9; }
+.ai-provider-help a { color: var(--primary); text-decoration: underline; }
+.ai-provider-help .text-muted { font-size: 12px; line-height: 1.6; }
+
+@media (max-width: 620px) {
+  .ai-current-status { grid-template-columns: 1fr; }
+  .ai-settings-actions .btn { width: 100%; justify-content: center; }
+}
