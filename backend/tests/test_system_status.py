@@ -143,4 +143,4 @@ def test_gemini_connection_probe_uses_low_thinking_for_fast_health_check(monkeyp
     system_router._verify_gemini_connection("AIza-test-key-never-returned", "gemini-3.8-flash")
 
     assert captured["body"]["generationConfig"]["thinkingConfig"]["thinkingLevel"] == "LOW"
-    assert captured["body"]["generationConfig"]["maxOutputTokens"] == 16
+    assert captured["body"]["generationConfig"]["maxOutputTokens"] == 8

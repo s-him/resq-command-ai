@@ -1,6 +1,5 @@
 """Read-only aggregate status plus local, process-memory Gemini configuration."""
 
-import json
 import re
 
 import httpx
@@ -42,19 +41,13 @@ def _verify_gemini_connection(api_key: str, model: str) -> None:
 
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     request_body = {
-        "contents": [{"role": "user", "parts": [{"text": 'Return exactly {"connected":true}.'}]}],
+        "contents": [{"role": "user", "parts": [{"text": "Reply with OK."}]}],
         "generationConfig": {
             "temperature": 0,
-            "maxOutputTokens": 16,
+            "maxOutputTokens": 8,
             # Keep this tiny health probe out of Gemini 3.x default medium
-            # reasoning; provider guidance recommends LOW for short JSON tasks.
+            # reasoning; no structured-output schema is needed to verify access.
             "thinkingConfig": {"thinkingLevel": "LOW"},
-            "responseMimeType": "application/json",
-            "responseSchema": {
-                "type": "OBJECT",
-                "properties": {"connected": {"type": "BOOLEAN"}},
-                "required": ["connected"],
-            },
         },
     }
     try:
@@ -83,14 +76,20 @@ def _verify_gemini_connection(api_key: str, model: str) -> None:
             f"Gemini connection failed ({type(exc).__name__}). Check network access and try again."
         ) from exc
 
+    # HTTP 200 from generateContent plus a candidate is sufficient to prove
+    # the API key and model are usable. Do not parse generated prose/JSON: model
+    # output formatting must never decide whether a credential is accepted.
     try:
         body = response.json()
-        text = body["candidates"][0]["content"]["parts"][0]["text"]
-        result = json.loads(text)
-    except (ValueError, KeyError, IndexError, TypeError) as exc:
-        raise LLMError("Gemini responded, but the connection-check response was invalid.") from exc
-    if not isinstance(result, dict) or result.get("connected") is not True:
-        raise LLMError("Gemini returned an unsuccessful connection response.")
+        candidates = body.get("candidates")
+    except (ValueError, AttributeError, TypeError) as exc:
+        raise LLMError("Gemini returned an unreadable connection response.") from exc
+    if not isinstance(candidates, list) or not candidates:
+        prompt_feedback = body.get("promptFeedback", {})
+        block_reason = prompt_feedback.get("blockReason") if isinstance(prompt_feedback, dict) else None
+        if block_reason:
+            raise LLMRequestError(f"Gemini blocked the connection-check prompt ({block_reason}).")
+        raise LLMError("Gemini accepted the request but returned no response candidate.")
 
 
 @router.get("/status")
