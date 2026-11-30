@@ -421,6 +421,53 @@ h4 {
   color: var(--text-primary);
 }
 
+.system-status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.system-status-item {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 2px 7px;
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.system-status-feed-ok {
+  color: var(--severity-low-text);
+}
+
+.system-status-feed-offline {
+  color: var(--severity-critical-text);
+  border-color: var(--severity-critical-bg);
+}
+
+.agent-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 2px 7px;
+  color: var(--text-secondary);
+  background: var(--surface-secondary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.agent-mode-llm {
+  color: var(--severity-low-text);
+}
+
 .topbar-right {
   display: flex;
   align-items: center;
