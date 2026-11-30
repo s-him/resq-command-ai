@@ -1,5 +1,9 @@
 """Read-only aggregate status plus local, process-memory Gemini configuration."""
 
+import json
+import re
+
+import httpx
 from pydantic import BaseModel, ConfigDict, Field
 from fastapi import APIRouter, HTTPException
 
@@ -12,7 +16,7 @@ from app.config import (
     get_llm_settings,
     set_runtime_llm_settings,
 )
-from app.llm.client import LLMClient, LLMError, LLMTimeoutError
+from app.llm.client import LLMError, LLMTimeoutError
 
 router = APIRouter(prefix="/api/system", tags=["System"])
 
@@ -25,31 +29,64 @@ class GeminiConfigurationRequest(BaseModel):
     model: str = Field(default="gemini-3.8-flash", min_length=3, max_length=100)
 
 
-class _ConnectionReply(BaseModel):
-    connected: bool
-
-
 def _verify_gemini_connection(api_key: str, model: str) -> None:
-    """Send one small structured-output request; never include the key in errors."""
-    settings = {
-        "enabled": True,
-        "configured": True,
-        "provider": "gemini",
-        "base_url": GEMINI_OPENAI_BASE_URL,
-        "api_key": api_key,
-        "model": model,
-        # First-time Gemini model startup can exceed the normal interactive timeout.
-        "timeout_seconds": 45.0,
+    """Verify the key/model through Gemini's native API with a tiny request.
+
+    The OpenAI-compatible endpoint is used for normal agent completions, but
+    using its JSON-schema + reasoning compatibility layer for a connection
+    check added unnecessary failure modes. A native generateContent request
+    gives a direct, low-token credential/model check and clearer provider errors.
+    """
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", model):
+        raise LLMRequestError("Model name contains unsupported characters.")
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    request_body = {
+        "contents": [{"role": "user", "parts": [{"text": 'Return exactly {"connected":true}.'}]}],
+        "generationConfig": {
+            "temperature": 0,
+            "maxOutputTokens": 32,
+            "responseMimeType": "application/json",
+            "responseSchema": {
+                "type": "OBJECT",
+                "properties": {"connected": {"type": "BOOLEAN"}},
+                "required": ["connected"],
+            },
+        },
     }
-    result = LLMClient(settings_provider=lambda: settings).complete_json(
-        system_prompt=(
-            "This is a connection check. Return only the required JSON object "
-            "with connected set to true. Do not include any other content."
-        ),
-        user_payload={"check": "Gemini connection test", "expected": {"connected": True}},
-        response_model=_ConnectionReply,
-    )
-    if not result.connected:
+    try:
+        with httpx.Client(timeout=httpx.Timeout(60.0, connect=12.0)) as client:
+            response = client.post(
+                url,
+                headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+                json=request_body,
+            )
+            response.raise_for_status()
+    except httpx.TimeoutException as exc:
+        raise LLMTimeoutError("Gemini native connection check timed out after 60 seconds.") from exc
+    except httpx.HTTPStatusError as exc:
+        try:
+            provider_message = str(exc.response.json().get("error", {}).get("message", ""))
+        except (ValueError, AttributeError):
+            provider_message = ""
+        provider_message = provider_message[:350].replace(api_key, "[redacted]")
+        provider_message = re.sub(r"AIza[0-9A-Za-z_-]{20,}", "[redacted]", provider_message)
+        raise LLMRequestError(
+            f"Gemini returned HTTP {exc.response.status_code}: "
+            f"{provider_message or 'No provider error message supplied.'}"
+        ) from exc
+    except httpx.RequestError as exc:
+        raise LLMRequestError(
+            f"Gemini connection failed ({type(exc).__name__}). Check network access and try again."
+        ) from exc
+
+    try:
+        body = response.json()
+        text = body["candidates"][0]["content"]["parts"][0]["text"]
+        result = json.loads(text)
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
+        raise LLMError("Gemini responded, but the connection-check response was invalid.") from exc
+    if not isinstance(result, dict) or result.get("connected") is not True:
         raise LLMError("Gemini returned an unsuccessful connection response.")
 
 
