@@ -2,6 +2,8 @@
 
 Test files are in `backend/tests/`; code paths are relative to the repository root.
 
+See [VIVA_NOTES.md](VIVA_NOTES.md) for the five-sentence project-statement mapping, architecture summary, limitations and likely viva Q&A.
+
 | ID | Requirement | Code | Test evidence |
 |---|---|---|---|
 | FR-1 | Create/view incidents with optional operator-reported vulnerable groups | backend/app/routers/incidents.py, backend/app/schemas.py, migration 015, incident form/details | test_incidents.py, test_database.py |

@@ -221,6 +221,13 @@ uvicorn app.main:app --reload
 
 ---
 
+## Viva and implementation mapping
+
+See [docs/VIVA_NOTES.md](docs/VIVA_NOTES.md) for sentence-by-sentence mapping of the
+project statement to code, API endpoints, test evidence and screenshots, plus the
+architecture summary, honest limitations and likely viva questions. The matching
+implementation matrix is also in [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
+
 ## Running Automated Checks & Production Build
 
 For the full release gate, run the one-command verifier from the repository root:
