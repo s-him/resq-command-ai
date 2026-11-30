@@ -144,3 +144,19 @@ def test_gemini_connection_probe_uses_low_thinking_for_fast_health_check(monkeyp
 
     assert captured["body"]["generationConfig"]["thinkingConfig"]["thinkingLevel"] == "LOW"
     assert captured["body"]["generationConfig"]["maxOutputTokens"] == 8
+
+
+def test_public_demo_blocks_external_sync_and_gemini_configuration(client, monkeypatch):
+    monkeypatch.setenv("RESQ_PUBLIC_DEMO_MODE", "true")
+
+    sync = client.post("/api/alerts/sync", json={"sources": ["gdacs"]})
+    gemini = client.post(
+        "/api/system/llm/gemini",
+        json={"api_key": "AIza-public-demo-test-key-never-save", "model": "gemini-3.5-flash-lite"},
+    )
+    dispatch_settings = client.patch("/api/dispatch/settings", json={"mode": "auto"})
+
+    assert sync.status_code == 403
+    assert gemini.status_code == 403
+    assert dispatch_settings.status_code == 403
+    assert "public demo" in sync.json()["detail"].lower()
