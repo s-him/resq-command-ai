@@ -15,7 +15,7 @@ def test_system_status_defaults_to_rules_manual_and_no_key(client, monkeypatch):
     assert body["auto_dispatch_allowed"] is False
     assert body["dispatch_mode"] == "MANUAL"
     assert body["dispatch_paused"] is False
-    assert body["app_version"]
+    assert body["app_version"] == client.get("/health").json()["version"]
     assert {item["source"] for item in body["feed_providers"]} == {"gdacs", "usgs"}
     assert all(item["status"] in {"ok", "offline", "unknown"} for item in body["feed_providers"])
     assert "api_key" not in body

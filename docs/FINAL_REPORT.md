@@ -1,6 +1,6 @@
 # Autonomous Multi-Agent Disaster Relief & Emergency Dispatch Engine
 
-**Final project report (draft)** · GLA University · B.Tech CS (AI/ML) · 2026-2027
+**Final project report (draft · release 0.11.0)** · GLA University · B.Tech CS (AI/ML) · 2026-2027
 
 > ACADEMIC PROTOTYPE | DEMO DATA IS SIMULATED | AUTO DISPATCH IS VIRTUAL | NOT FOR REAL EMERGENCIES
 
@@ -12,7 +12,7 @@
 
 ## 1. Abstract
 
-This academic prototype supports reports for hazards such as cyclones, floods and earthquakes. It integrates GDACS/USGS public alerts with manually entered reports, runs five incident agents, calculates rule-based severity, prioritises affected areas, and recommends rescue teams, ambulances, shelters and supplies. Recommendation approval revalidates current stock. Optional AUTO creates virtual assignments only. A real-time React dashboard presents alerts, incident/resource locations, availability and simulated response operations through SSE. It is not connected to real emergency services.
+This academic prototype supports reports for hazards such as cyclones, floods and earthquakes. It integrates GDACS/USGS public alerts with manually entered reports, runs five incident agents, calculates rule-based severity, prioritises affected areas, and recommends rescue teams, ambulances, shelters and supplies. Recommendation approval revalidates current stock. The supervised automatic dispatch simulation creates virtual assignments only. A real-time React dashboard presents alerts, incident/resource locations, availability and simulated response operations through SSE. It is not connected to real emergency services.
 
 ## 2. Problem and objectives
 
@@ -73,7 +73,7 @@ Git and GitHub.
 
 ## 7. Testing
 
-On 27 November 2026, 282 backend tests passed (one existing Starlette/httpx deprecation warning) and the frontend production build passed. See TEST_REPORT.md for coverage and manual verification limitations.
+On 30 November 2026, 285 backend tests passed (one existing Starlette/httpx deprecation warning) and the frontend production build passed. The one-command release verifier also passed its isolated API acceptance flow and Postman collection consistency check. Human browser checks, the live-provider LLM smoke test, and the three-classmate usability review remain outstanding; see TEST_REPORT.md.
 See `TEST_REPORT.md` for coverage and gaps. The classmate usability review is pending.
 
 ## 8. Screenshots

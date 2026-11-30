@@ -51,9 +51,13 @@ This repository contains a full-stack academic decision-support prototype:
 │   ├── examples/                    # Sample JSON request payloads for curl/PowerShell demos
 │   ├── scripts/export_postman.py    # Generate docs/postman_collection.json from app.openapi()
 │   ├── scripts/llm_smoke_test.py    # Optional configured-provider smoke test
-│   ├── tests/                       # Backend pytest suite (282 tests at this revision; temporary SQLite DBs)
+│   ├── tests/                       # Backend pytest suite (285 tests at this revision; temporary SQLite DBs)
 │   ├── requirements.txt             # Python dependencies
 │   └── README.md                    # Detailed backend API & database schema reference
+├── scripts/
+│   ├── verify_all.sh               # Linux release verification gate
+│   └── verify_all.ps1              # Windows PowerShell release verification gate
+├── CHANGELOG.md                    # Versioned release history
 ├── frontend/
 │   ├── src/
 │   │   ├── config.js                # Central API_BASE_URL configuration (VITE_API_BASE_URL)
@@ -79,7 +83,9 @@ docs/postman_collection.json is a Postman v2.1 collection generated from the cur
 
 ## Project documents
 
-- [Requirement traceability (FR-1–7, NFR-1–7)](docs/TRACEABILITY.md)
+- [Requirement traceability (FR/NFR mapping)](docs/TRACEABILITY.md)
+- [Viva notes and architecture mapping](docs/VIVA_NOTES.md)
+- [Changelog](CHANGELOG.md)
 - [Test report](docs/TEST_REPORT.md)
 - [Postman API collection](docs/postman_collection.json) — import into Postman; generated from FastAPI OpenAPI.
 - [Usability review form](docs/USABILITY_REVIEW.md)
@@ -227,6 +233,9 @@ See [docs/VIVA_NOTES.md](docs/VIVA_NOTES.md) for sentence-by-sentence mapping of
 project statement to code, API endpoints, test evidence and screenshots, plus the
 architecture summary, honest limitations and likely viva questions. The matching
 implementation matrix is also in [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
+
+Current release version: **0.11.0** (shown in the sidebar and `GET /api/system/status`).
+See [CHANGELOG.md](CHANGELOG.md) for this release’s changes.
 
 ## Running Automated Checks & Production Build
 

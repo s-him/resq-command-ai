@@ -14,6 +14,7 @@ sys.path.insert(0, str(BACKEND_DIR))
 # Do not call public feeds or a real LLM during this deterministic acceptance run.
 os.environ["RESQ_ALERT_AUTO_SYNC_ENABLED"] = "false"
 os.environ["LLM_ENABLED"] = "false"
+os.environ.pop("LLM_API_KEY", None)
 os.environ["RESQ_ALLOW_AUTO_DISPATCH"] = "true"
 
 from fastapi.testclient import TestClient  # noqa: E402
