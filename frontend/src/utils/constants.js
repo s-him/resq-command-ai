@@ -123,7 +123,7 @@ export const SAFETY_NOTICE =
   "EXTERNAL ALERTS ARE UNVERIFIED | LIVE UPDATES ARE INFORMATIONAL | DEMO RECORDS ARE SIMULATED | AUTO ASSIGNMENTS ARE VIRTUAL | NO REAL RESPONDER OR STOCK MOVEMENT | NOT FOR REAL EMERGENCY USE";
 
 export const HUMAN_REVIEW_WARNING =
-  "Operator review is required. Approving a recommendation does not reserve stock; stock is reserved (virtually) only when its response plan is approved. Nothing here is a real dispatch instruction.";
+  "Operator review is required. Approving a recommendation re-checks current stock and reserves those units in the prototype's virtual inventory ledger (all-or-nothing). It does not dispatch anyone or change physical stock, and the prototype does not verify who the operator is. Nothing here is a real dispatch instruction.";
 
 
 export const VULNERABLE_GROUPS = [

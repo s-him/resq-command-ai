@@ -95,3 +95,5 @@ backend venv, run pytest and frontend build, exercise incident/recommendation ap
 including stale-stock HTTP 409, run the cyclone scenario in guarded AUTO using an
 isolated database, read `/api/system/status`, regenerate the Postman collection and
 compare it to the committed JSON.
+
+- **Reservation ledger (`migration 016`):** `backend/app/reservations.py` (`recommendation_reservations`) + `test_recommendation_reservations.py` + `test_offline_defaults.py`.

@@ -6,14 +6,16 @@ Each recommendation is saved in SQLite linked to its incident_id with a
 creation time and initial status "pending". Matched resource items are stored
 in the relational `recommendation_items` table with foreign keys to both
 `recommendations` and `resources`. Recording a decision updates the
-recommendation's status/note/decided_at and writes an action_history row,
-without changing any resource quantities.
+recommendation's status/note/decided_at and writes an action_history row.
+Approval also re-checks stock and reserves it in the simulated ledger
+(`recommendation_reservations`) in the same transaction; physical resource
+quantities are never changed.
 """
 
 import json
 import sqlite3
 
-from app import recommendations
+from app import recommendations, reservations
 from app.database import get_connection
 from app.schemas import (
     ActionHistoryEntry,
@@ -22,6 +24,7 @@ from app.schemas import (
     Recommendation,
     RecommendationStatus,
     RecommendedResourceItem,
+    ReservationEntry,
     UnavailableNeed,
     utc_now,
 )
@@ -95,6 +98,10 @@ def _row_to_recommendation(
         created_at=row["created_at"],
         decision_note=row["decision_note"],
         decided_at=row["decided_at"],
+        reservations=[
+            ReservationEntry(**entry)
+            for entry in reservations.list_reservations(connection, row["id"])
+        ],
     )
 
 
@@ -201,104 +208,16 @@ def list_recommendations_for_incident(incident_id: int) -> list[Recommendation]:
         connection.close()
 
 
-class RecommendationStockConflict(RuntimeError):
-    """Raised when a pending recommendation can no longer be covered by stock."""
+class RecommendationConflict(RuntimeError):
+    """The recommendation can no longer receive a decision (state conflict)."""
 
 
-def _validate_recommendation_stock(
-    connection: sqlite3.Connection,
-    recommendation_id: int,
-) -> None:
-    """Validate and earmark stock while holding the SQLite write transaction.
+class RecommendationNotPending(RecommendationConflict):
+    """The recommendation was already approved or rejected."""
 
-    Physical inventory is never edited here. Approved recommendations without a
-    completed/rejected response plan hold their suggested capacity. Once a plan
-    is simulated, its response-plan items (and any deployment-only records) are
-    counted as active reservations instead of counting the recommendation twice.
-    """
-    items = connection.execute(
-        """
-        SELECT ri.resource_id, ri.recommended_quantity, r.name,
-               r.quantity_available, r.availability_status
-        FROM recommendation_items ri
-        LEFT JOIN resources r ON r.id = ri.resource_id
-        WHERE ri.recommendation_id = ?
-        ORDER BY ri.id
-        """,
-        (recommendation_id,),
-    ).fetchall()
 
-    for item in items:
-        resource_id = item["resource_id"]
-        resource_name = item["name"] or f"Resource #{resource_id}"
-        physical_quantity = int(item["quantity_available"] or 0)
-        if item["availability_status"] != "available":
-            current_available = 0
-        else:
-            active_plan_reserved = connection.execute(
-                """
-                SELECT COALESCE(SUM(rpi.assigned_quantity), 0)
-                FROM response_plan_items rpi
-                JOIN response_plans rp ON rp.id = rpi.response_plan_id
-                WHERE rpi.resource_id = ? AND rp.status = 'simulated'
-                """,
-                (resource_id,),
-            ).fetchone()[0]
-
-            # AUTO deployments normally have matching response_plan_items.
-            # Count only deployment rows that have no such active plan item,
-            # avoiding the common double-count of the same AUTO assignment.
-            deployment_only_reserved = connection.execute(
-                """
-                SELECT COALESCE(SUM(d.assigned_quantity), 0)
-                FROM dispatch_deployments d
-                WHERE d.resource_id = ? AND d.status = 'deployed'
-                  AND NOT EXISTS (
-                      SELECT 1
-                      FROM response_plan_items rpi
-                      JOIN response_plans rp ON rp.id = rpi.response_plan_id
-                      WHERE rpi.response_plan_id = d.plan_id
-                        AND rpi.resource_id = d.resource_id
-                        AND rp.status = 'simulated'
-                  )
-                """,
-                (resource_id,),
-            ).fetchone()[0]
-
-            # An approved recommendation is an earmark until its response plan
-            # becomes simulated, rejected, or completed. This serializes two
-            # competing approvals without modifying the physical inventory.
-            approved_holds = connection.execute(
-                """
-                SELECT COALESCE(SUM(ri.recommended_quantity), 0)
-                FROM recommendation_items ri
-                JOIN recommendations other ON other.id = ri.recommendation_id
-                WHERE ri.resource_id = ?
-                  AND other.status = 'approved'
-                  AND other.id != ?
-                  AND NOT EXISTS (
-                      SELECT 1 FROM response_plans rp
-                      WHERE rp.recommendation_id = other.id
-                        AND rp.status IN ('simulated', 'rejected', 'completed')
-                  )
-                """,
-                (resource_id, recommendation_id),
-            ).fetchone()[0]
-
-            committed = (
-                int(active_plan_reserved)
-                + int(deployment_only_reserved)
-                + int(approved_holds)
-            )
-            current_available = max(0, physical_quantity - committed)
-
-        requested = int(item["recommended_quantity"])
-        if requested > current_available:
-            raise RecommendationStockConflict(
-                f"{resource_name} currently has {current_available} unit(s) available, "
-                f"but this recommendation requires {requested}. "
-                "Refresh the recommendation after checking inventory."
-            )
+class RecommendationNotFound(LookupError):
+    """No recommendation exists with the given ID."""
 
 
 def record_decision(
@@ -307,11 +226,25 @@ def record_decision(
     decision: OperatorDecision,
     note: str | None,
 ) -> tuple[Recommendation, ActionHistoryEntry]:
-    """Save an operator decision and its audit row in one write transaction.
+    """Save an operator's approve/reject decision atomically.
 
-    Approval revalidates and earmarks the recommended capacity. Physical
-    resource quantities remain unchanged; the hold becomes a virtual response
-    plan reservation when a response plan is approved.
+    Everything below runs in ONE `BEGIN IMMEDIATE` transaction, so the database
+    write lock is held from the stock check until the commit:
+
+    * approve  -> re-check the current unreserved stock of every recommended
+                  line; if every line is covered, mark the recommendation
+                  approved, reserve all lines in the simulated ledger and add
+                  one action_history row. If any line is short, raise
+                  `reservations.InsufficientStockError` and roll everything back,
+                  leaving the recommendation pending with no reservation.
+    * reject   -> record the decision only; no stock is reserved.
+
+    Repeat or concurrent attempts on the same recommendation fail with
+    `RecommendationNotPending` (the guarded UPDATE only matches a pending row),
+    so no duplicate reservation or history entry can be written.
+
+    Physical `resources.quantity_available` is never changed and nothing is
+    dispatched; a reservation is a prototype ledger entry only.
     """
     decided_at = utc_now().isoformat()
     action = f"recommendation_{decision.value}"
@@ -319,8 +252,20 @@ def record_decision(
     connection = get_connection()
     try:
         connection.execute("BEGIN IMMEDIATE")
+        current = connection.execute(
+            "SELECT id, status FROM recommendations WHERE id = ?",
+            (recommendation_id,),
+        ).fetchone()
+        if current is None:
+            raise RecommendationNotFound(f"Recommendation {recommendation_id} not found.")
+        if current["status"] != RecommendationStatus.PENDING.value:
+            raise RecommendationNotPending(
+                f"Recommendation {recommendation_id} has already been {current['status']}."
+            )
+
         if decision == OperatorDecision.APPROVED:
-            _validate_recommendation_stock(connection, recommendation_id)
+            # Raises InsufficientStockError (before any write) if a line is short.
+            reservations.reserve_for_recommendation(connection, recommendation_id, decided_at)
 
         update_cursor = connection.execute(
             """
@@ -337,7 +282,7 @@ def record_decision(
             ),
         )
         if update_cursor.rowcount != 1:
-            raise sqlite3.IntegrityError(
+            raise RecommendationNotPending(
                 f"Recommendation {recommendation_id} is no longer pending."
             )
 
@@ -377,3 +322,5 @@ def list_action_history_for_incident(incident_id: int) -> list[ActionHistoryEntr
         return [_row_to_history_entry(row) for row in rows]
     finally:
         connection.close()
+
+RecommendationStockConflict = reservations.InsufficientStockError

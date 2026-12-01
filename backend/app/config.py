@@ -18,7 +18,7 @@ APP_DESCRIPTION = (
     "Uses manually entered reports and read-only public alerts from GDACS and USGS. "
     "It is NOT a real emergency system, does not connect to emergency services "
     "or dispatch systems, and does not predict disasters. A human operator "
-    "must review external alerts before promotion. MANUAL mode requires operator decisions; AUTO mode creates virtual assignments only."
+    "must review external alerts before promotion. MANUAL mode is the default and requires operator review; approval reserves virtual stock in the simulation ledger without verifying operator identity or dispatching real resources."
 )
 
 # SQLite database file (project-relative by default; overridable via RELIEF_DATABASE_PATH).
@@ -61,8 +61,9 @@ def _read_positive_int(name: str, default: int, minimum: int = 30) -> int:
     return value if value >= minimum else default
 
 
-# Background provider refresh. Disable with RESQ_ALERT_AUTO_SYNC_ENABLED=false.
-ALERT_AUTO_SYNC_ENABLED = _read_bool("RESQ_ALERT_AUTO_SYNC_ENABLED", True)
+# Background provider refresh is OFF by default so a normal local start makes no
+# automatic requests to GDACS/USGS. Opt in with RESQ_ALERT_AUTO_SYNC_ENABLED=true.
+ALERT_AUTO_SYNC_ENABLED = _read_bool("RESQ_ALERT_AUTO_SYNC_ENABLED", False)
 GDACS_SYNC_INTERVAL_SECONDS = _read_positive_int(
     "RESQ_GDACS_SYNC_INTERVAL_SECONDS", 360
 )

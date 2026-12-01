@@ -64,7 +64,7 @@ export function buildActivityEvents({ incidents = [], recommendations = [], acti
       note: action.note,
       description: String(action.note || "").startsWith("system-auto:")
         ? "Approved automatically by the AUTO simulation policy (no human review). Any assignment is virtual."
-        : `Operator decision recorded as "${action.decision}". Approval alone reserves no stock and dispatches nothing.`,
+        : `Operator decision recorded as "${action.decision}" (operator identity is not verified). ${action.decision === "approved" ? "Approval reserved the recommended units in the virtual ledger. " : ""}Nothing was dispatched.`,
     });
   }
 

@@ -1,7 +1,10 @@
 """Atomic persistence for rule-validated automatic dispatch simulations."""
 
 import json
+import sqlite3
+from collections import defaultdict
 
+from app import reservations
 from app.database import get_connection
 from app.schemas import utc_now
 
@@ -84,15 +87,7 @@ def create_auto_dispatch(
                 raise AutoDispatchStockConflict(
                     f"{item.resource_name} is no longer available for dispatch."
                 )
-            reserved = connection.execute(
-                """
-                SELECT COALESCE(SUM(rpi.assigned_quantity), 0)
-                FROM response_plan_items rpi
-                JOIN response_plans rp ON rp.id = rpi.response_plan_id
-                WHERE rpi.resource_id = ? AND rp.status = 'simulated'
-                """,
-                (item.resource_id,),
-            ).fetchone()[0]
+            reserved = reservations.reserved_quantity(connection, item.resource_id)
             remaining = max(0, int(resource["quantity_available"]) - int(reserved))
             if item.recommended_quantity > remaining:
                 raise AutoDispatchStockConflict(
@@ -242,6 +237,19 @@ def create_auto_dispatch(
                         item.resource_id,
                         item.recommended_quantity,
                         actor,
+                        created_at,
+                    ),
+                )
+                connection.execute(
+                    """
+                    INSERT INTO recommendation_reservations
+                        (recommendation_id, resource_id, quantity, status, created_at)
+                    VALUES (?, ?, ?, 'active', ?)
+                    """,
+                    (
+                        recommendation_id,
+                        item.resource_id,
+                        item.recommended_quantity,
                         created_at,
                     ),
                 )

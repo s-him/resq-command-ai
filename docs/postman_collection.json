@@ -709,7 +709,7 @@
               }
             ],
             "url": "{{baseUrl}}/api/actions/:action_id/decision",
-            "description": "Alias for /api/recommendations/{id}/decision; action_id is the recommendation ID.\n\nExample request body loaded from backend/examples/decision_approve.json.",
+            "description": "Alias for /api/recommendations/{id}/decision; action_id is the recommendation ID.\n\nApproving re-checks stock and reserves it atomically (409 on stale stock).\nSimulation only: nothing is dispatched.\n\nExample request body loaded from backend/examples/decision_approve.json.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"decision\": \"approved\",\n  \"note\": \"Ambulance suggestion matches Ward 9 medical need; logged for demo.\"\n}",
@@ -736,7 +736,7 @@
               }
             ],
             "url": "{{baseUrl}}/api/actions/:action_id/decision",
-            "description": "Alias for /api/recommendations/{id}/decision; action_id is the recommendation ID.\n\nExample request body loaded from backend/examples/decision_reject.json.",
+            "description": "Alias for /api/recommendations/{id}/decision; action_id is the recommendation ID.\n\nApproving re-checks stock and reserves it atomically (409 on stale stock).\nSimulation only: nothing is dispatched.\n\nExample request body loaded from backend/examples/decision_reject.json.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"decision\": \"rejected\",\n  \"note\": \"Holding off until shelter availability is confirmed.\"\n}",
@@ -777,7 +777,7 @@
               }
             ],
             "url": "{{baseUrl}}/api/recommendations/:recommendation_id/decision",
-            "description": "Record an operator's \"approved\" or \"rejected\" decision on a pending recommendation.\n\nSaves the decision, optional note, and action-history entry. Approval rechecks\ncurrent stock and earmarks capacity without changing physical inventory.\n\nExample request body loaded from backend/examples/decision_approve.json.",
+            "description": "Record an operator's \"approved\" or \"rejected\" decision on a pending recommendation.\n\nExample request body loaded from backend/examples/decision_approve.json.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"decision\": \"approved\",\n  \"note\": \"Ambulance suggestion matches Ward 9 medical need; logged for demo.\"\n}",
@@ -804,7 +804,7 @@
               }
             ],
             "url": "{{baseUrl}}/api/recommendations/:recommendation_id/decision",
-            "description": "Record an operator's \"approved\" or \"rejected\" decision on a pending recommendation.\n\nSaves the decision, optional note, and action-history entry. Approval rechecks\ncurrent stock and earmarks capacity without changing physical inventory.\n\nExample request body loaded from backend/examples/decision_reject.json.",
+            "description": "Record an operator's \"approved\" or \"rejected\" decision on a pending recommendation.\n\nExample request body loaded from backend/examples/decision_reject.json.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"decision\": \"rejected\",\n  \"note\": \"Holding off until shelter availability is confirmed.\"\n}",

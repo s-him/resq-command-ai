@@ -699,7 +699,7 @@ The existing external-alert assessment workflow is a separate explainable feed-q
 | Variable | Default | Purpose |
 |---|---|---|
 | RELIEF_DATABASE_PATH | backend/data/relief.db | Override the SQLite database file |
-| RESQ_ALERT_AUTO_SYNC_ENABLED | true | Enable/disable background public-feed synchronization |
+| RESQ_ALERT_AUTO_SYNC_ENABLED | false | Enable/disable background public-feed synchronization |
 | RESQ_ALLOW_AUTO_DISPATCH | false | Safety gate for the automatic dispatch simulation; must be explicitly enabled |
 | RESQ_GDACS_SYNC_INTERVAL_SECONDS | 360 | GDACS refresh interval; minimum 30 seconds |
 | RESQ_USGS_SYNC_INTERVAL_SECONDS | 60 | USGS refresh interval; minimum 30 seconds |
@@ -770,3 +770,11 @@ Contributions are welcome!
 3. Make your changes.
 4. Test your changes.
 5. Submit a pull request for review.
+
+---
+
+## Atomic Recommendation Reservations & Additional Evidence
+
+- **Atomic approval & virtual reservation (`migration 016`):** Approving a recommendation re-checks stock and writes `active` rows in `recommendation_reservations` inside one `BEGIN IMMEDIATE` transaction (`stock_reserved: true`, `dispatch_executed: false`, `operator_identity_verified: false`). Stale stock returns `409 Conflict` with per-resource `conflicts` and rolls back cleanly.
+- **Offline-first startup:** `RESQ_ALERT_AUTO_SYNC_ENABLED` defaults to `false` so local startup makes zero automatic GDACS/USGS requests.
+- **Additional evidence:** Curated workflow Postman collection in `docs/postman/`, rendered OpenStreetMap sample screenshots (`docs/screenshots/11-map-no-coordinates-sample.png` and `12-map-with-coordinates-sample.png`), and facilitator script + blank results template in `docs/usability/`.

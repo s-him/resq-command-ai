@@ -61,3 +61,6 @@ blank until each session has actually happened.
 
 Enter only actual observations into the blank tables above. A completed checklist is not
 a test result; results exist only after the three sessions have been conducted.
+
+
+See also `docs/usability/USABILITY_REVIEW_SCRIPT.md` (facilitator script) and `docs/usability/USABILITY_RESULTS_TEMPLATE.md` (blank multi-participant sheet).

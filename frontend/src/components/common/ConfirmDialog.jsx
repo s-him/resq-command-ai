@@ -94,10 +94,12 @@ export default function ConfirmDialog({
         )}
 
         <div className="confirm-boundary-note">
-          <strong>Prototype boundary:</strong> Confirming records this decision and appends an
-          action-history entry. Approval rechecks and earmarks the recommended capacity without
-          changing physical inventory. Approving a response plan converts that hold into a virtual
-          reservation; rejected or completed plans release it. No real responder is dispatched.
+          <strong>Prototype boundary:</strong> Confirming saves this operator decision and appends an
+          entry to the SQLite action history. The prototype does not verify operator identity.
+          {isApprove
+            ? " Approving re-checks current stock and reserves the recommended units in the prototype's virtual inventory ledger, all-or-nothing. Physical quantities are not deducted."
+            : " Rejecting reserves no stock."}
+          {" "}Nothing is dispatched: no emergency personnel or external service is contacted.
         </div>
       </div>
     </Modal>

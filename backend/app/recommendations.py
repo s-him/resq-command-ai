@@ -51,9 +51,10 @@ from app.schemas import (
 
 DISCLAIMER = (
     "Unvalidated prototype suggestion for an academic demonstration. "
-    "Not real emergency guidance. Physical resource quantities are NOT changed. "
-    "MANUAL mode requires operator approval; AUTO mode can create virtual "
-    "assignments only under the stored operator settings."
+    "Not real emergency guidance. Generating a recommendation reserves no stock; "
+    "operator approval reserves virtual quantities in the simulation ledger only. "
+    "Physical resource quantities are NOT changed, nothing is dispatched, and the "
+    "prototype does not verify operator identity."
 )
 
 # Simple mapping from incident help needs to registered resource types.
@@ -157,7 +158,7 @@ def build_recommendation(
                 )
             )
         else:
-            candidates.sort(key=lambda resource: (-resource.quantity_available, resource.id))
+            candidates.sort(key=lambda resource: (-simulation_remaining(resource), resource.id))
 
         if not candidates:
             unavailable_needs.append(

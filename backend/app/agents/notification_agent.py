@@ -125,13 +125,15 @@ class NotificationAgent(AgentBase):
                 f"{allocation_count} resource allocation suggestion(s) were calculated."
             )
             next_step = (
-                "An authorized human operator should verify the report, confirm needs "
-                "and resource availability, and use the existing manual approval workflow."
+                "A human operator should verify the report, confirm needs "
+                "and resource availability, and record a manual review decision "
+                "(this prototype does not verify operator identity)."
             )
             cautions = [
                 "No incident was created or modified by the agent run.",
                 "No physical inventory was changed and no team was dispatched.",
                 "Severity, priority and resource allocations use prototype deterministic rules.",
+                "Prototype decisions are unauthenticated UI actions, not verified authorizations.",
             ]
         output = {
             "summary": summary,

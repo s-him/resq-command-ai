@@ -3,6 +3,7 @@
 import sqlite3
 from typing import Any
 
+from app import reservations
 from app.database import get_connection
 from app.schemas import utc_now
 from app.response_plan_schemas import ResponsePlanDecision
@@ -173,50 +174,24 @@ def decide_response_plan(
             )
 
         if decision == ResponsePlanDecision.APPROVE:
-            items = connection.execute(
-                """
-                SELECT resource_id, resource_name, assigned_quantity
-                FROM response_plan_items
-                WHERE response_plan_id = ?
-                ORDER BY id
-                """,
-                (plan_id,),
-            ).fetchall()
-
-            for item in items:
-                resource = connection.execute(
-                    """
-                    SELECT quantity_available, availability_status
-                    FROM resources WHERE id = ?
-                    """,
-                    (item["resource_id"],),
-                ).fetchone()
-                if resource is None or resource["availability_status"] != "available":
-                    raise ResourceReservationConflict(
-                        f"{item['resource_name']} is no longer marked available."
+            # Normally the stock was already reserved when the operator approved the
+            # recommendation. If it was not (a recommendation approved before
+            # reservations existed), reserve it now with the same all-or-nothing check.
+            if not reservations.has_active_reservations(connection, plan["recommendation_id"]):
+                try:
+                    reservations.reserve_for_recommendation(
+                        connection, plan["recommendation_id"], decided_at
                     )
-
-                already_reserved = connection.execute(
-                    """
-                    SELECT COALESCE(SUM(rpi.assigned_quantity), 0)
-                    FROM response_plan_items rpi
-                    JOIN response_plans rp ON rp.id = rpi.response_plan_id
-                    WHERE rpi.resource_id = ?
-                      AND rp.status = 'simulated'
-                    """,
-                    (item["resource_id"],),
-                ).fetchone()[0]
-                remaining = resource["quantity_available"] - int(already_reserved)
-                if item["assigned_quantity"] > remaining:
-                    raise ResourceReservationConflict(
-                        f"{item['resource_name']} has {remaining} unreserved unit(s), "
-                        f"but this plan needs {item['assigned_quantity']}."
-                    )
+                except reservations.InsufficientStockError as exc:
+                    raise ResourceReservationConflict(str(exc)) from exc
 
             next_status = "simulated"
             action = "simulated"
             action_note = note or "Operator approved the plan for simulation; stock reserved in the simulation ledger only."
         else:
+            reservations.release_for_recommendation(
+                connection, plan["recommendation_id"], "plan_rejected", decided_at
+            )
             next_status = "rejected"
             action = "rejected"
             action_note = note or "Operator rejected the response plan."
@@ -293,6 +268,14 @@ def complete_response_plan(plan_id: int, note: str | None) -> dict[str, Any]:
             """,
             (completed_at, plan_id),
         )
+        reservations.release_for_recommendation(
+            connection,
+            connection.execute(
+                "SELECT recommendation_id FROM response_plans WHERE id = ?", (plan_id,)
+            ).fetchone()[0],
+            "plan_completed",
+            completed_at,
+        )
         connection.execute(
             """
             INSERT INTO dispatch_audit_events
@@ -357,6 +340,14 @@ def recall_response_plan(plan_id: int, note: str | None) -> dict[str, Any]:
             WHERE plan_id = ? AND status = 'deployed'
             """,
             (recalled_at, plan_id),
+        )
+        reservations.release_for_recommendation(
+            connection,
+            connection.execute(
+                "SELECT recommendation_id FROM response_plans WHERE id = ?", (plan_id,)
+            ).fetchone()[0],
+            "plan_recalled",
+            recalled_at,
         )
         connection.execute(
             """

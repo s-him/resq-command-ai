@@ -169,7 +169,8 @@ def test_provider_failure_logs_once_exposes_offline_status_and_recovers(
     assert source["status"] == "offline"
     assert source["offline_since"]
     assert source["failure_count"] == 2
-    assert source["retry_after_seconds"] >= source["configured_sync_interval_seconds"]
+    base_interval = source["configured_sync_interval_seconds"] or alert_service.GDACS_SYNC_INTERVAL_SECONDS
+    assert source["retry_after_seconds"] >= base_interval
 
     monkeypatch.setattr(alert_service.alert_sources, "fetch_alerts", lambda _source: [])
     recovered = client.post("/api/alerts/sync", json={"sources": ["gdacs"]})
@@ -184,7 +185,7 @@ def test_provider_failure_logs_once_exposes_offline_status_and_recovers(
     assert source["offline_since"] is None
     assert source["last_error"] is None
     assert source["failure_count"] == 0
-    assert source["retry_after_seconds"] == source["configured_sync_interval_seconds"]
+    assert source["retry_after_seconds"] == base_interval
 
 
 def test_provider_failure_does_not_raise_and_other_feed_still_succeeds(client, monkeypatch):

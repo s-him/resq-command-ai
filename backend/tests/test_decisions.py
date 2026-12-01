@@ -107,7 +107,8 @@ def test_approval_does_not_change_resource_quantities(client):
     assert response.status_code == 200
 
     after = client.get("/api/resources").json()
-    assert before == after
+    assert [r["quantity_available"] for r in after] == [r["quantity_available"] for r in before]
+    assert after[0]["simulation_reserved_quantity"] > 0
 
 
 def test_missing_recommendation_returns_404(client):

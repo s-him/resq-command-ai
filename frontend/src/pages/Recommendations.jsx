@@ -145,6 +145,9 @@ export default function Recommendations() {
     } catch (err) {
       const message = describeError(err);
       setDecisionError(message);
+      if (err?.kind === "conflict") {
+        try { await refreshAll(); } catch { /* keep conflict toast */ }
+      }
       toast({
         type: "error",
         title: "Could not record operator decision",
