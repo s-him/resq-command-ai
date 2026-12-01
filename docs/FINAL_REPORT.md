@@ -107,3 +107,9 @@ Role-based login, verified resource inventory integrations, road-distance estima
 4. FastAPI, "First Steps." https://fastapi.tiangolo.com/tutorial/first-steps/
 5. Leaflet, "Quick Start Guide." https://leafletjs.com/examples/quick-start/
 6. Python Software Foundation, "The Python Tutorial." https://docs.python.org/3/tutorial/
+
+
+### Additional Map Screenshots (Rendered OpenStreetMap Tiles, Sample Data)
+
+![Map — sample incident without coordinates](screenshots/11-map-no-coordinates-sample.png)
+![Map — geocoded SIMULATED flood incidents and resources](screenshots/12-map-with-coordinates-sample.png)

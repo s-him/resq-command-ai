@@ -67,6 +67,31 @@ export default function DispatchSettingsPanel({ onUpdated, toast }) {
     draft.minimum_severity !== settings.minimum_severity
   );
 
+  if (!loading && settings && !settings.auto_allowed) {
+    return (
+      <section className="surface-card dispatch-settings-panel">
+        <div className="panel-header">
+          <div>
+            <h3 className="section-title">Dispatch Mode &amp; Human Review</h3>
+            <p className="section-subtitle">
+              MANUAL mode is active. Every recommendation waits for an operator decision, and approval
+              reserves virtual stock in the prototype ledger without dispatching real resources.
+            </p>
+          </div>
+          <span className="dispatch-mode-pill dispatch-mode-manual">MANUAL</span>
+        </div>
+        {error && <div className="inline-error" role="alert">{error}</div>}
+        <div className="dispatch-kill-state" role="status">
+          <Icon name="shield" size={16} />
+          <span>
+            Automatic dispatch is disabled in normal operation so human review cannot be bypassed.
+            The prototype records an operator decision without verifying operator identity.
+          </span>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="surface-card dispatch-settings-panel">
       <div className="panel-header">

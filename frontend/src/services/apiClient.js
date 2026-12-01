@@ -8,13 +8,14 @@
 import { API_BASE_URL } from "../config.js";
 
 export class ApiError extends Error {
-  constructor(message, { status = null, kind = "http", fieldErrors = {}, details = [] } = {}) {
+  constructor(message, { status = null, kind = "http", fieldErrors = {}, details = [], conflicts = [] } = {}) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.kind = kind;
     this.fieldErrors = fieldErrors; // { field_name: "first message" }
     this.details = details; // raw [{ field, message }] from FastAPI 422 responses
+    this.conflicts = conflicts; // stale-stock lines from a 409 response
   }
 }
 
@@ -78,10 +79,23 @@ export async function request(path, { method = "GET", body, signal } = {}) {
         details: data.errors,
       });
     }
-    const detail = data && typeof data.detail === "string" ? data.detail : null;
+    const structured = data && data.detail && typeof data.detail === "object" && !Array.isArray(data.detail)
+      ? data.detail
+      : null;
+    const detail = data && typeof data.detail === "string"
+      ? data.detail
+      : structured && typeof structured.message === "string"
+        ? structured.message
+        : null;
+    const conflicts = Array.isArray(data?.conflicts)
+      ? data.conflicts
+      : Array.isArray(structured?.conflicts)
+        ? structured.conflicts
+        : [];
     throw new ApiError(detail || defaultMessage(response.status), {
       status: response.status,
       kind: kindForStatus(response.status),
+      conflicts,
     });
   }
 

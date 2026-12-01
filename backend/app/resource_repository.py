@@ -88,10 +88,9 @@ def create_resource(data: ResourceCreate) -> Resource:
             """
             SELECT r.*,
                    COALESCE((
-                       SELECT SUM(rpi.assigned_quantity)
-                       FROM response_plan_items rpi
-                       JOIN response_plans rp ON rp.id = rpi.response_plan_id
-                       WHERE rpi.resource_id = r.id AND rp.status = 'simulated'
+                       SELECT SUM(rr.quantity)
+                       FROM recommendation_reservations rr
+                       WHERE rr.resource_id = r.id AND rr.status = 'active'
                    ), 0) AS simulation_reserved_quantity,
                    COALESCE((
                        SELECT SUM(d.assigned_quantity)
@@ -120,10 +119,9 @@ def list_resources() -> list[Resource]:
             """
             SELECT r.*,
                    COALESCE((
-                       SELECT SUM(rpi.assigned_quantity)
-                       FROM response_plan_items rpi
-                       JOIN response_plans rp ON rp.id = rpi.response_plan_id
-                       WHERE rpi.resource_id = r.id AND rp.status = 'simulated'
+                       SELECT SUM(rr.quantity)
+                       FROM recommendation_reservations rr
+                       WHERE rr.resource_id = r.id AND rr.status = 'active'
                    ), 0) AS simulation_reserved_quantity,
                    COALESCE((
                        SELECT SUM(d.assigned_quantity)
@@ -147,10 +145,9 @@ def list_available_resources() -> list[Resource]:
             """
             SELECT r.*,
                    COALESCE((
-                       SELECT SUM(rpi.assigned_quantity)
-                       FROM response_plan_items rpi
-                       JOIN response_plans rp ON rp.id = rpi.response_plan_id
-                       WHERE rpi.resource_id = r.id AND rp.status = 'simulated'
+                       SELECT SUM(rr.quantity)
+                       FROM recommendation_reservations rr
+                       WHERE rr.resource_id = r.id AND rr.status = 'active'
                    ), 0) AS simulation_reserved_quantity,
                    COALESCE((
                        SELECT SUM(d.assigned_quantity)
@@ -182,10 +179,9 @@ def list_nearby_resources(
             """
             SELECT r.*,
                    COALESCE((
-                       SELECT SUM(rpi.assigned_quantity)
-                       FROM response_plan_items rpi
-                       JOIN response_plans rp ON rp.id = rpi.response_plan_id
-                       WHERE rpi.resource_id = r.id AND rp.status = 'simulated'
+                       SELECT SUM(rr.quantity)
+                       FROM recommendation_reservations rr
+                       WHERE rr.resource_id = r.id AND rr.status = 'active'
                    ), 0) AS simulation_reserved_quantity,
                    COALESCE((
                        SELECT SUM(d.assigned_quantity)
@@ -195,10 +191,9 @@ def list_nearby_resources(
             FROM resources r
             WHERE r.availability_status = ?
               AND r.quantity_available > COALESCE((
-                  SELECT SUM(rpi.assigned_quantity)
-                  FROM response_plan_items rpi
-                  JOIN response_plans rp ON rp.id = rpi.response_plan_id
-                  WHERE rpi.resource_id = r.id AND rp.status = 'simulated'
+                  SELECT SUM(rr.quantity)
+                       FROM recommendation_reservations rr
+                       WHERE rr.resource_id = r.id AND rr.status = 'active'
               ), 0)
               AND r.latitude IS NOT NULL
               AND r.longitude IS NOT NULL
@@ -236,10 +231,9 @@ def _resource_with_reservations(connection: sqlite3.Connection, resource_id: int
         """
         SELECT r.*,
                COALESCE((
-                   SELECT SUM(rpi.assigned_quantity)
-                   FROM response_plan_items rpi
-                   JOIN response_plans rp ON rp.id = rpi.response_plan_id
-                   WHERE rpi.resource_id = r.id AND rp.status = 'simulated'
+                   SELECT SUM(rr.quantity)
+                       FROM recommendation_reservations rr
+                       WHERE rr.resource_id = r.id AND rr.status = 'active'
                ), 0) AS simulation_reserved_quantity,
                COALESCE((
                    SELECT SUM(d.assigned_quantity)

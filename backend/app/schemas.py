@@ -480,6 +480,39 @@ class InsufficientNeed(BaseModel):
     message: str
 
 
+class ReservationEntry(BaseModel):
+    """One simulated stock reservation held for an approved recommendation."""
+
+    id: int
+    resource_id: int
+    resource_name: str
+    quantity: int
+    status: Literal["active", "released"]
+    created_at: datetime
+    released_at: datetime | None = None
+    release_reason: str | None = None
+
+
+class StockConflictItem(BaseModel):
+    """A recommended line that no longer has enough unreserved stock."""
+
+    resource_id: int
+    resource_name: str
+    requested_quantity: int
+    available_quantity: int
+    availability_status: str
+
+
+class StockConflictResponse(BaseModel):
+    """409 response model for approving a recommendation whose stock changed."""
+
+    detail: str
+    code: Literal["insufficient_stock"] = "insufficient_stock"
+    recommendation_id: int
+    recommendation_status: Literal["pending"] = "pending"
+    conflicts: list[StockConflictItem]
+
+
 class Recommendation(BaseModel):
     """Saved resource recommendation returned by the API."""
 
@@ -494,6 +527,7 @@ class Recommendation(BaseModel):
     created_at: datetime
     decision_note: str | None = None
     decided_at: datetime | None = None
+    reservations: list[ReservationEntry] = []
 
 
 class OperatorDecision(str, Enum):
@@ -547,6 +581,9 @@ class DecisionResult(BaseModel):
     recommendation: Recommendation
     history_entry: ActionHistoryEntry
     message: str
+    stock_reserved: bool = False
+    dispatch_executed: bool = False
+    operator_identity_verified: bool = False
 
 
 class IncidentHistory(BaseModel):

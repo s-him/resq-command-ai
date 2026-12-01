@@ -147,3 +147,9 @@ These manual UI/client checks were not represented as completed by the pytest/bu
 - Severity weights and allocation ratios are not validated; no accuracy is claimed.
 - Provider outage status is held in process memory; saved alert data remains in SQLite.
 - During a provider outage, fresh feed data is delayed by the capped retry backoff.
+
+
+### Atomic Reservation Ledger (`migration 016`) & Evidence Update
+
+- Added `backend/app/reservations.py`, migration `016_create_recommendation_reservations`, `backend/tests/test_recommendation_reservations.py`, and `backend/tests/test_offline_defaults.py`.
+- Added workflow Postman collection in `docs/postman/ResQ_Command_API.postman_collection.json`, rendered OpenStreetMap screenshots `11` & `12`, and usability facilitator script + blank results template in `docs/usability/`.

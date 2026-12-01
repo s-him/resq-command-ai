@@ -1,6 +1,6 @@
 """Transactional incident lifecycle changes and operator activity records."""
 
-from app import incident_repository
+from app import incident_repository, reservations
 from app.database import get_connection
 from app.schemas import IncidentStatus, utc_now
 
@@ -66,6 +66,28 @@ def change_incident_status(
 
         if current == IncidentStatus.OPEN:
             incident_repository.save_current_severity(connection, incident_id)
+
+        if new_status == IncidentStatus.RESOLVED:
+            # Do not leave simulated stock held by approved recommendations that
+            # never became an active simulation. Active simulations keep theirs until
+            # the plan is completed.
+            for held in connection.execute(
+                """
+                SELECT DISTINCT rec.id
+                FROM recommendations rec
+                JOIN recommendation_reservations rr
+                  ON rr.recommendation_id = rec.id AND rr.status = 'active'
+                WHERE rec.incident_id = ?
+                  AND NOT EXISTS (
+                      SELECT 1 FROM response_plans rp
+                      WHERE rp.recommendation_id = rec.id AND rp.status = 'simulated'
+                  )
+                """,
+                (incident_id,),
+            ).fetchall():
+                reservations.release_for_recommendation(
+                    connection, held["id"], "incident_resolved", changed_at
+                )
 
         connection.execute(
             "UPDATE incidents SET status = ? WHERE id = ?",

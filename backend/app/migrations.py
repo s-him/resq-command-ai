@@ -1210,6 +1210,129 @@ def _migration_015_add_incident_vulnerable_groups(connection: sqlite3.Connection
         )
 
 
+def _migration_016_create_recommendation_reservations(
+    connection: sqlite3.Connection,
+) -> None:
+    """Create the simulated reservation ledger tied to approved recommendations.
+
+    Copies stock already held by simulated response plans and approved
+    recommendations (without completed/rejected plans) into active reservation
+    rows so every resource keeps its reserved total after upgrade. Physical
+    `resources.quantity_available` is never modified.
+    """
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS recommendation_reservations (
+            id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+            recommendation_id   INTEGER NOT NULL,
+            resource_id         INTEGER NOT NULL,
+            quantity            INTEGER NOT NULL CHECK (quantity > 0),
+            status              TEXT NOT NULL DEFAULT 'active'
+                                    CHECK (status IN ('active', 'released')),
+            created_at          TEXT NOT NULL,
+            released_at         TEXT,
+            release_reason      TEXT
+                                    CHECK (release_reason IS NULL OR release_reason IN
+                                        ('plan_rejected', 'plan_completed',
+                                         'plan_recalled', 'incident_resolved')),
+            CHECK (
+                (status = 'active' AND released_at IS NULL AND release_reason IS NULL)
+                OR (status = 'released' AND released_at IS NOT NULL
+                    AND release_reason IS NOT NULL)
+            ),
+            FOREIGN KEY (recommendation_id) REFERENCES recommendations (id),
+            FOREIGN KEY (resource_id) REFERENCES resources (id)
+        )
+        """
+    )
+    connection.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS uq_recommendation_reservations_active "
+        "ON recommendation_reservations (recommendation_id, resource_id) "
+        "WHERE status = 'active'"
+    )
+    connection.execute(
+        "CREATE INDEX IF NOT EXISTS idx_recommendation_reservations_resource "
+        "ON recommendation_reservations (resource_id, status)"
+    )
+    connection.execute(
+        "CREATE INDEX IF NOT EXISTS idx_recommendation_reservations_recommendation "
+        "ON recommendation_reservations (recommendation_id, status)"
+    )
+
+    # Preserve stock already held by simulated response plans.
+    connection.execute(
+        """
+        INSERT OR IGNORE INTO recommendation_reservations
+            (recommendation_id, resource_id, quantity, status, created_at)
+        SELECT rp.recommendation_id,
+               rpi.resource_id,
+               SUM(rpi.assigned_quantity),
+               'active',
+               COALESCE(rp.decided_at, rp.created_at)
+        FROM response_plans rp
+        JOIN response_plan_items rpi ON rpi.response_plan_id = rp.id
+        WHERE rp.status = 'simulated'
+        GROUP BY rp.recommendation_id, rpi.resource_id
+        HAVING SUM(rpi.assigned_quantity) > 0
+        """
+    )
+    # Also preserve stock held by approved recommendations without a finished/simulated plan.
+    connection.execute(
+        """
+        INSERT OR IGNORE INTO recommendation_reservations
+            (recommendation_id, resource_id, quantity, status, created_at)
+        SELECT rec.id,
+               ri.resource_id,
+               SUM(ri.recommended_quantity),
+               'active',
+               COALESCE(rec.decided_at, rec.created_at)
+        FROM recommendations rec
+        JOIN recommendation_items ri ON ri.recommendation_id = rec.id
+        WHERE rec.status = 'approved'
+          AND NOT EXISTS (
+              SELECT 1 FROM response_plans rp
+              WHERE rp.recommendation_id = rec.id
+                AND rp.status IN ('simulated', 'rejected', 'completed')
+          )
+        GROUP BY rec.id, ri.resource_id
+        HAVING SUM(ri.recommended_quantity) > 0
+        """
+    )
+
+    connection.execute("DROP TRIGGER IF EXISTS trg_action_log_action_history")
+    connection.execute(
+        """
+        CREATE TRIGGER trg_action_log_action_history
+        AFTER INSERT ON action_history BEGIN
+            INSERT INTO action_log (
+                incident_id, resource_id, recommendation_id, alert_type, message,
+                operator_decision, note, actor, created_at
+            )
+            VALUES (
+                NEW.incident_id,
+                NULL,
+                NEW.recommendation_id,
+                'recommendation_' || NEW.decision,
+                CASE
+                    WHEN NEW.note LIKE 'system-auto:%'
+                        THEN 'Recommendation #' || NEW.recommendation_id
+                          || ' approved automatically by the AUTO simulation policy (no human review).'
+                    WHEN NEW.decision = 'approved'
+                        THEN 'Operator approved recommendation #' || NEW.recommendation_id
+                          || '; virtual stock reserved in the simulation ledger (no real dispatch; operator identity not verified).'
+                    ELSE 'Operator rejected recommendation #' || NEW.recommendation_id
+                          || '; no stock reserved (operator identity not verified).'
+                END,
+                NEW.decision,
+                NEW.note,
+                CASE WHEN NEW.note LIKE 'system-auto:%' THEN 'system-auto' ELSE 'operator' END,
+                NEW.created_at
+            );
+        END
+        """
+    )
+
+
 MIGRATIONS: list[tuple[int, str, callable]] = [
     (1, "001_create_missing_tables", _migration_001_create_missing_tables),
     (2, "002_enforce_constraints_and_rebuild_legacy_tables", _migration_002_rebuild_legacy_tables_with_constraints),
@@ -1226,6 +1349,7 @@ MIGRATIONS: list[tuple[int, str, callable]] = [
     (13, "013_add_dispatch_mode_and_deployment_ledger", _migration_013_add_dispatch_mode_and_deployment_ledger),
     (14, "014_create_action_log", _migration_014_create_action_log),
     (15, "015_add_incident_vulnerable_groups", _migration_015_add_incident_vulnerable_groups),
+    (16, "016_create_recommendation_reservations", _migration_016_create_recommendation_reservations),
 ]
 
 

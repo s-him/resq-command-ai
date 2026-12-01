@@ -323,7 +323,7 @@ export default function Resources() {
           <div>
             <h3 className="section-title">Registered Resource Pools</h3>
             <p className="section-subtitle">
-              Inventory quantities are preserved across recommendations and operator approvals.
+              Physical inventory quantities are never deducted; approved recommendations hold virtual reservations in the simulation ledger only.
             </p>
           </div>
         </div>
