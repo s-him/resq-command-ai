@@ -210,3 +210,28 @@ def test_system_status_exposes_pool_metadata_but_never_account_secrets(client, m
     assert [item["label"] for item in body["llm_accounts"]] == ["Personal account A", "Personal account B"]
     assert first not in response.text and second not in response.text
     assert "api_key" not in response.text
+
+
+def test_visitor_ai_mode_is_request_scoped_and_never_global(client, monkeypatch):
+    monkeypatch.setenv("LLM_ENABLED", "true")
+    monkeypatch.setenv("LLM_API_KEY", "sk-test-key-for-visitor-mode")
+    monkeypatch.setenv("LLM_MODEL", "test-model")
+
+    rules = client.get("/api/system/status", headers={"X-ResQ-AI-Mode": "rules"})
+    automatic = client.get("/api/system/status", headers={"X-ResQ-AI-Mode": "auto"})
+    default = client.get("/api/system/status")
+
+    assert rules.status_code == automatic.status_code == default.status_code == 200
+    assert rules.json()["llm_enabled"] is False
+    assert automatic.json()["llm_enabled"] is True
+    assert default.json()["llm_enabled"] is True
+
+
+def test_invalid_visitor_ai_mode_safely_defaults_to_auto(client, monkeypatch):
+    monkeypatch.setenv("LLM_ENABLED", "true")
+    monkeypatch.setenv("LLM_API_KEY", "sk-test-key-for-visitor-mode")
+
+    response = client.get("/api/system/status", headers={"X-ResQ-AI-Mode": "disable-everything"})
+
+    assert response.status_code == 200
+    assert response.json()["llm_enabled"] is True

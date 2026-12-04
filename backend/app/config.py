@@ -8,6 +8,7 @@ names, versions or file paths. If something needs to change, change it here.
 import json
 import os
 from pathlib import Path
+from contextvars import ContextVar
 
 # Folder that contains this backend (the "backend/" directory).
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -29,6 +30,18 @@ DATABASE_PATH = Path(os.environ.get("RELIEF_DATABASE_PATH", DATA_DIR / "relief.d
 # Credentials configured from the local UI live only in backend process memory.
 # They are deliberately never written to .env, SQLite, or browser storage.
 _RUNTIME_LLM_SETTINGS: dict[str, object] | None = None
+_REQUEST_AI_MODE: ContextVar[str] = ContextVar("resq_request_ai_mode", default="auto")
+
+
+def set_request_ai_mode(mode: str):
+    """Set a request-scoped AI preference; never shared across visitors."""
+    normalized = mode.strip().lower()
+    return _REQUEST_AI_MODE.set(normalized if normalized in {"auto", "rules"} else "auto")
+
+
+def reset_request_ai_mode(token) -> None:
+    _REQUEST_AI_MODE.reset(token)
+
 GEMINI_OPENAI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
 
 
@@ -142,6 +155,9 @@ def get_llm_settings() -> dict[str, object]:
             "timeout_seconds": 30.0,
             "credential_source": "environment",
         })
-    if _RUNTIME_LLM_SETTINGS is None:
-        return environment_settings
-    return {**environment_settings, **_RUNTIME_LLM_SETTINGS}
+    settings = environment_settings if _RUNTIME_LLM_SETTINGS is None else {**environment_settings, **_RUNTIME_LLM_SETTINGS}
+    # The visitor preference is request-scoped, so concurrent visitors cannot
+    # change one another's provider mode. Rules-only never sends an LLM request.
+    if _REQUEST_AI_MODE.get() == "rules":
+        settings = {**settings, "enabled": False}
+    return settings

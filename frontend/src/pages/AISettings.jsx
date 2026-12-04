@@ -3,6 +3,7 @@ import Icon from "../components/common/Icon";
 import { useData } from "../context/DataContext";
 import { useToast } from "../context/ToastContext";
 import { clearGeminiConfiguration, configureGemini } from "../services/llmSettingsService";
+import { getVisitorAiMode } from "../services/apiClient";
 
 const DEFAULT_MODEL = "gemini-3.8-flash";
 
@@ -16,6 +17,7 @@ export default function AISettings() {
   const [clearing, setClearing] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [aiMode, setAiMode] = useState(getVisitorAiMode);
 
   const configured = Boolean(systemStatus?.llm_configured);
   const isGemini = systemStatus?.llm_provider === "gemini";
@@ -82,6 +84,20 @@ export default function AISettings() {
             {systemStatus?.llm_enabled && configured ? "LLM enabled" : "Rules fallback active"}
           </span>
         </div>
+      </section>
+
+      <section className="surface-card ai-provider-card">
+        <div className="panel-header">
+          <div>
+            <h3 className="section-title">Your AI mode</h3>
+            <p className="section-subtitle">This preference applies only to this browser profile. It does not change settings for other visitors.</p>
+          </div>
+        </div>
+        <div className="ai-settings-actions" role="group" aria-label="Choose your AI mode">
+          <button type="button" className={`btn ${aiMode === "auto" ? "btn-primary" : "btn-secondary"}`} aria-pressed={aiMode === "auto"} onClick={() => { try { localStorage.setItem("resq-ai-mode", "auto"); } catch {} setAiMode("auto"); refreshAll(); toast({ type: "success", title: "AI-assisted mode enabled", message: "New requests use Gemini when configured, with automatic rules fallback." }); }}>AI-assisted (Auto)</button>
+          <button type="button" className={`btn ${aiMode === "rules" ? "btn-primary" : "btn-secondary"}`} aria-pressed={aiMode === "rules"} onClick={() => { try { localStorage.setItem("resq-ai-mode", "rules"); } catch {} setAiMode("rules"); refreshAll(); toast({ type: "success", title: "Rules-only mode enabled", message: "Your new requests will not call the LLM." }); }}>Rules only</button>
+        </div>
+        <p className="form-hint">Auto uses the configured LLM when available and falls back to deterministic rules on failure. Rules only disables LLM calls for your requests. Existing agent traces are not changed.</p>
       </section>
 
       <section className="surface-card ai-provider-card">
