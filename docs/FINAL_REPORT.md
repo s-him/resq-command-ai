@@ -20,7 +20,7 @@ see suitable resources. The objectives are to record incidents, validate them, s
 rank them transparently, match resources, record operator decisions, and show the results
 in one dashboard.
 
-"## 2A. Project statement-to-implementation mapping
+## 2A. Project statement-to-implementation mapping
 
 | Project-statement claim | Implementation in ResQ Command | Boundary |
 |---|---|---|
