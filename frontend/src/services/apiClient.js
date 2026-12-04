@@ -38,6 +38,15 @@ export function getVisitorAiMode() {
   catch { return "auto"; }
 }
 
+export function setVisitorAiMode(mode) {
+  const nextMode = mode === "rules" ? "rules" : "auto";
+  try { localStorage.setItem("resq-ai-mode", nextMode); } catch {}
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("resq-ai-mode-change"));
+  }
+  return nextMode;
+}
+
 export async function request(path, { method = "GET", body, signal } = {}) {
   let response;
   const headers = { "X-ResQ-AI-Mode": getVisitorAiMode() };

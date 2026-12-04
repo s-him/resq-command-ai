@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useData } from "../../context/DataContext";
 import { useNow } from "../../hooks/useNow";
 import { formatDateTime, incidentCode } from "../../utils/format";
 import Icon from "../common/Icon";
+import { getVisitorAiMode } from "../../services/apiClient";
 
 const ROUTE_META = {
   dashboard: { section: "Overview", title: "Operational Overview" },
@@ -25,6 +26,17 @@ const CONNECTION_LABELS = {
 export default function Topbar({ route, theme = "light", onToggleTheme, onOpenMobileNav, onOpenCreateIncident }) {
   const { health, systemStatus, liveStatus, refreshing, refreshAll } = useData();
   const now = useNow(30000);
+  const [visitorAiMode, setVisitorAiMode] = useState(getVisitorAiMode);
+
+  useEffect(() => {
+    const syncMode = () => setVisitorAiMode(getVisitorAiMode());
+    window.addEventListener("resq-ai-mode-change", syncMode);
+    window.addEventListener("storage", syncMode);
+    return () => {
+      window.removeEventListener("resq-ai-mode-change", syncMode);
+      window.removeEventListener("storage", syncMode);
+    };
+  }, []);
   const meta = ROUTE_META[route.name] || ROUTE_META.dashboard;
   const title =
     route.name === "incident" && route.id
@@ -36,9 +48,10 @@ export default function Topbar({ route, theme = "light", onToggleTheme, onOpenMo
     : providers.length > 0 && providers.every((provider) => provider.status === "ok")
       ? "ok"
       : "checking";
-  const agentMode = systemStatus?.llm_enabled && systemStatus?.llm_configured
-    ? "LLM on"
-    : "Rules only";
+  const platformLlmAvailable = Boolean(systemStatus?.llm_enabled && systemStatus?.llm_configured);
+  const agentMode = visitorAiMode === "rules"
+    ? "Rules only (you)"
+    : platformLlmAvailable ? "LLM on" : "Rules fallback";
 
   return (
     <header className="topbar">
