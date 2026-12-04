@@ -187,3 +187,30 @@ def test_gemini_provider_error_is_reported_without_leaking_api_key():
     assert "HTTP 403" in str(raised.value)
     assert "not authorized" in str(raised.value)
     assert secret not in str(raised.value)
+
+
+def test_gemini_account_pool_rotates_after_quota_failure():
+    seen = []
+
+    def handler(request):
+        seen.append(request.headers.get("authorization"))
+        if len(seen) == 1:
+            return httpx.Response(429, json={"error": {"message": "quota exceeded"}})
+        return completion('{"summary":"fallback account worked"}')
+
+    pool_settings = {
+        "enabled": True,
+        "provider": "gemini",
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "api_keys": [
+            {"id": "a", "label": "Account A", "api_key": "AIza-account-a-key-123456", "model": "gemini-3.8-flash"},
+            {"id": "b", "label": "Account B", "api_key": "AIza-account-b-key-123456", "model": "gemini-3.8-flash"},
+        ],
+        "model": "gemini-3.8-flash",
+        "timeout_seconds": 1.5,
+    }
+    client = LLMClient(settings_provider=lambda: pool_settings, transport=httpx.MockTransport(handler))
+    result = client.complete_json(system_prompt="Return JSON only.", user_payload={}, response_model=ExampleReply)
+
+    assert result.summary == "fallback account worked"
+    assert seen == ["Bearer AIza-account-a-key-123456", "Bearer AIza-account-b-key-123456"]

@@ -5,6 +5,7 @@ Keeping settings in one file means the rest of the code never hard-codes
 names, versions or file paths. If something needs to change, change it here.
 """
 
+import json
 import os
 from pathlib import Path
 
@@ -88,6 +89,35 @@ def _read_positive_float(name: str, default: float, minimum: float = 0.1) -> flo
     return value if value >= minimum else default
 
 
+def _gemini_accounts_from_environment() -> list[dict[str, str]]:
+    """Load platform-owned Gemini credentials from a server-side JSON env var.
+
+    RESQ_GEMINI_ACCOUNTS must be a JSON array of objects containing label,
+    api_key and optional model. Values are never exposed by status endpoints.
+    Each entry should represent a separately managed Google account/project.
+    """
+    raw = os.environ.get("RESQ_GEMINI_ACCOUNTS", "").strip()
+    if not raw:
+        return []
+    try:
+        parsed = json.loads(raw)
+    except (TypeError, ValueError):
+        return []
+    if not isinstance(parsed, list):
+        return []
+    accounts: list[dict[str, str]] = []
+    for index, item in enumerate(parsed):
+        if not isinstance(item, dict):
+            continue
+        api_key = str(item.get("api_key", "")).strip()
+        label = str(item.get("label", f"Gemini account {index + 1}")).strip()
+        model = str(item.get("model", os.environ.get("LLM_MODEL", "gemini-3.8-flash"))).strip()
+        if len(api_key) < 16 or not label or not model:
+            continue
+        accounts.append({"id": f"env-{index + 1}", "label": label[:80], "api_key": api_key, "model": model[:100], "source": "environment"})
+    return accounts
+
+
 def get_llm_settings() -> dict[str, object]:
     """Return live LLM settings; local UI credentials override env for this process."""
     environment_settings: dict[str, object] = {
@@ -99,6 +129,18 @@ def get_llm_settings() -> dict[str, object]:
         "model": os.environ.get("LLM_MODEL", "gpt-4o-mini").strip(),
         "timeout_seconds": _read_positive_float("LLM_TIMEOUT_SECONDS", 8.0),
     }
+    accounts = _gemini_accounts_from_environment()
+    if accounts:
+        environment_settings.update({
+            "enabled": True,
+            "configured": True,
+            "provider": "gemini",
+            "base_url": GEMINI_OPENAI_BASE_URL,
+            "api_keys": accounts,
+            "model": accounts[0]["model"],
+            "timeout_seconds": 30.0,
+            "credential_source": "environment",
+        })
     if _RUNTIME_LLM_SETTINGS is None:
         return environment_settings
     return {**environment_settings, **_RUNTIME_LLM_SETTINGS}

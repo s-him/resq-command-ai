@@ -6,6 +6,8 @@ parsed and validated before it can be consumed by an agent.
 
 import json
 import re
+import threading
+from itertools import count
 from typing import Any, Callable, TypeVar
 
 import httpx
@@ -14,6 +16,19 @@ from pydantic import BaseModel, ValidationError
 from app.config import get_llm_settings
 
 T = TypeVar("T", bound=BaseModel)
+_KEY_COUNTER = count()
+_KEY_COUNTER_LOCK = threading.Lock()
+
+
+def _select_credentials(settings: dict[str, Any]) -> list[dict[str, Any]]:
+    accounts = settings.get("api_keys")
+    if isinstance(accounts, list) and accounts:
+        valid = [item for item in accounts if isinstance(item, dict) and str(item.get("api_key", "")).strip()]
+        if valid:
+            with _KEY_COUNTER_LOCK:
+                start = next(_KEY_COUNTER) % len(valid)
+            return valid[start:] + valid[:start]
+    return [{"api_key": settings.get("api_key", ""), "model": settings.get("model", "")}]
 
 
 class LLMError(RuntimeError):
@@ -120,19 +135,34 @@ class LLMClient:
         }
         if str(settings.get("provider", "")).strip().lower() == "gemini":
             payload["reasoning_effort"] = "low"
-        headers = {"Content-Type": "application/json"}
-        api_key = str(settings.get("api_key", "")).strip()
-        if api_key:
-            headers["Authorization"] = f"Bearer {api_key}"
-
         url = self._endpoint(str(settings.get("base_url", "")))
+        credentials = _select_credentials(settings)
+        response = None
+        api_key = ""
         try:
             with httpx.Client(
                 timeout=timeout_seconds,
                 transport=self._transport,
             ) as client:
-                response = client.post(url, headers=headers, json=payload)
-                response.raise_for_status()
+                last_error = None
+                for credential in credentials:
+                    api_key = str(credential.get("api_key", "")).strip()
+                    request_payload = {**payload, "model": str(credential.get("model") or model)}
+                    headers = {"Content-Type": "application/json"}
+                    if api_key:
+                        headers["Authorization"] = f"Bearer {api_key}"
+                    try:
+                        response = client.post(url, headers=headers, json=request_payload)
+                        response.raise_for_status()
+                        break
+                    except httpx.HTTPStatusError as exc:
+                        last_error = exc
+                        # Rotate only for quota/rate-limit or credential-specific
+                        # failures. Other request errors are not helped by another key.
+                        if exc.response.status_code not in {401, 403, 429, 503} or credential is credentials[-1]:
+                            raise
+                if response is None and last_error is not None:
+                    raise last_error
         except httpx.TimeoutException as exc:
             raise LLMTimeoutError(
                 f"LLM request timed out after {timeout_seconds:g} seconds."

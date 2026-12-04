@@ -4557,6 +4557,18 @@ html[data-theme="dark"] {
 .ai-status-label { color: var(--text-muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 .ai-current-status strong { color: var(--text-primary); font-size: 13px; overflow-wrap: anywhere; }
 
+.ai-account-pool { max-width: 900px; margin: 0 0 22px; padding: 16px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--surface-primary); }
+.ai-account-pool-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.ai-account-pool-heading h4 { margin: 0; color: var(--text-primary); font-size: 14px; }
+.ai-account-pool-heading p, .ai-account-empty { margin: 4px 0 0; color: var(--text-muted); font-size: 12px; }
+.ai-account-list { display: grid; gap: 8px; margin-top: 14px; }
+.ai-account-row { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--border-color); border-radius: 9px; }
+.ai-account-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; color: var(--primary); background: var(--surface-secondary); }
+.ai-account-row > div { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.ai-account-row strong { color: var(--text-primary); font-size: 12px; }
+.ai-account-row > div span { color: var(--text-muted); font-size: 11px; }
+.ai-account-state { display: inline-flex; align-items: center; gap: 5px; color: var(--severity-low-text); font-size: 11px; font-weight: 600; }
+
 .ai-settings-form { display: grid; gap: 18px; max-width: 640px; }
 .ai-settings-form .form-field { display: grid; gap: 7px; }
 .ai-settings-form .form-label { color: var(--text-primary); font-size: 13px; font-weight: 600; }
@@ -4589,5 +4601,7 @@ html[data-theme="dark"] {
 
 @media (max-width: 620px) {
   .ai-current-status { grid-template-columns: 1fr; }
+  .ai-account-pool-heading { flex-direction: column; }
+  .ai-account-state { font-size: 0; }
   .ai-settings-actions .btn { width: 100%; justify-content: center; }
 }

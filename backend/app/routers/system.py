@@ -103,6 +103,16 @@ def get_system_status() -> dict:
         "llm_configured": bool(llm.get("configured", llm["api_key"])),
         "llm_provider": llm.get("provider", "openai-compatible"),
         "llm_model": llm["model"] or None,
+        "llm_accounts": [
+            {"id": str(account.get("id", f"account-{index + 1}")),
+             "label": str(account.get("label", f"Gemini account {index + 1}")),
+             "model": str(account.get("model", llm["model"])),
+             "source": str(account.get("source", "environment"))}
+            for index, account in enumerate(llm.get("api_keys", []))
+            if isinstance(account, dict)
+        ],
+        "llm_account_count": len(llm.get("api_keys", [])) or (1 if llm.get("configured") and llm.get("provider") == "gemini" else 0),
+        "llm_credential_source": llm.get("credential_source", "runtime" if llm.get("provider") == "gemini" and llm.get("configured") else "environment"),
         "feed_providers": [
             {
                 "source": item["source"],
