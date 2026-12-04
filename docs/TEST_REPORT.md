@@ -2,21 +2,21 @@
 
 > ACADEMIC PROTOTYPE | DEMO DATA IS SIMULATED | AUTO DISPATCH IS VIRTUAL | NOT FOR REAL EMERGENCIES
 
-**Run date:** 30 November 2026
-**Environment:** Fedora Linux, Python 3.14.8, Node 22.23.5, FastAPI 0.165.0, pytest 9.2.0, Vite 6.4.6
-**Code under test:** `feature/final-release` release candidate (version 0.12.0)
+**Run date:** 4 December 2026
+**Environment:** Fedora Linux, Python 3.14.8, Node 22.23.1, FastAPI 0.165.0, pytest 9.2.0, Vite 6.4.6
+**Code under test:** `feature/final-release-sync` integration candidate (version 0.13.0)
 **Settings:** automatic feed sync off, LLM off; Gemini transport tested with mocked HTTP responses
 
 ## Summary
 
 | Check | Result |
 |---|---|
-| Backend tests (`pytest`) | **290 passed, 0 failed**, 1 existing Starlette/httpx deprecation warning |
+| Backend tests (`pytest`) | **320 passed, 0 failed**, 1 existing Starlette/httpx deprecation warning |
 | Frontend production build (`npm run build`) | Passed |
 | Upgrade of a database created by the previous code | Passed: records kept, history copied into the action log, foreign-key check clean |
 | Previously recorded browser walkthrough (headless Chromium, prior revision) | Passed for the steps below; not repeated for this release candidate |
 
-These are local verification results; hosted pull-request CI is a separate check. Feed background loops are disabled inside the isolated pytest fixture, while the production default remains enabled. The no-environment-variable configuration defaults are covered by tests. The release verifier was also run locally: dependency install, backend tests, frontend install/build, isolated in-process API acceptance flow (including stale approval HTTP 409 and three virtual AUTO cyclone assignments), system-status check, Postman regeneration and committed-file comparison all passed. It used temporary databases, disabled live feed sync and made no LLM provider calls. Rerun on the machine used for the demonstration:
+These are local verification results; hosted pull-request CI is a separate check. Feed background loops are disabled inside the isolated pytest fixture, and the production default is also disabled unless explicitly enabled with RESQ_ALERT_AUTO_SYNC_ENABLED=true. The no-environment-variable configuration defaults are covered by tests. The release verifier was also run locally: dependency install, backend tests, frontend install/build, isolated in-process API acceptance flow (including stale approval HTTP 409 and three virtual AUTO cyclone assignments), system-status check, Postman regeneration and committed-file comparison all passed. It used temporary databases, disabled live feed sync and made no LLM provider calls. Rerun on the machine used for the demonstration:
 
 ```bash
 cd backend && pytest -q
@@ -27,22 +27,14 @@ cd ../frontend && npm ci && npm run build
 
 | Test area | Acceptance condition | Evidence (test files and test counts) | Result |
 |---|---|---|---|
-| Functional | Incident, inventory, recommendation approval, response-plan reservation and lifecycle actions | test_incidents 29, test_resources 21, test_resource_management 6, test_decisions 13, test_incident_lifecycle 7, test_response_plans 5 | Pass |
-| Agent logic | Documented severity/vulnerability scoring and priority rules | test_severity 46, test_prioritization 11, test_area_priority 5, test_agent_pipeline 5, test_assessment_agents 12 | Pass |
-| Resource matching | Separate demonstration ratios; never recommend above available stock | test_recommendations 10, test_response_plans 5, test_dispatch 8 | Pass |
-| Integration | Five-agent flow, demo scenarios, feed outages and optional LLM path | test_synopsis_requirements 27, test_demo_api 9, test_alerts_api 9, test_llm_client 7, test_llm_smoke_test 5 | Pass (backend) |
-| API | Expected status codes and bodies, including stale-approval HTTP 409 and safe system status | FastAPI test client; test_postman_export 2, test_system_status 5 | Pass (backend) |
-| Usability review | Record issues and improve confusing steps | `USABILITY_REVIEW.md` | **Not yet performed** |
+| Functional | Incident, inventory, recommendation approval, response-plan reservation and lifecycle actions | test_incidents, test_resources, test_resource_management, test_decisions, test_incident_lifecycle, test_response_plans | Pass |
+| Agent logic | Documented severity/vulnerability scoring and priority rules | test_severity, test_prioritization, test_area_priority, test_agent_pipeline, test_assessment_agents | Pass |
+| Resource matching | Separate demonstration ratios; never recommend above available stock | test_recommendations, test_response_plans, test_dispatch | Pass |
+| Integration | Five-agent flow, demo scenarios, feed outages and optional LLM path | test_synopsis_requirements, test_demo_api, test_alerts_api, test_llm_client, test_llm_smoke_test | Pass (backend) |
+| API | Expected status codes and bodies, including stale-approval HTTP 409 and safe system status | FastAPI test client; test_postman_export, test_system_status | Pass (backend) |
+| Usability review | Record issues and improve confusing steps | `docs/usability/USABILITY_REVIEW_SCRIPT.md` and `USABILITY_RESULTS_TEMPLATE.md` | **Not yet performed** |
 
-Per-file counts at this revision: test_agent_pipeline 5; test_agent_trace_api 3;
-test_alert_promotion 6; test_alert_sources 5; test_alerts_api 9; test_area_priority 5;
-test_assessment_agents 12; test_assessments_api 4; test_database 12; test_decisions 13;
-test_demo_api 9; test_dispatch 8; test_event_hub 5; test_final_polish_contract 2;
-test_geo 8; test_health 2; test_incident_lifecycle 7; test_incidents 29;
-test_llm_client 8; test_llm_smoke_test 5; test_postman_export 2; test_prioritization 11;
-test_recommendations 10; test_resource_management 6; test_resources 21;
-test_response_plans 5; test_severity 46; test_synopsis_requirements 27; test_system_status 5.
-Total: **290 tests**.
+The current release contains **320 collected backend tests**. The exact test set is discoverable with `cd backend && .venv/bin/pytest --collect-only -q`; per-file counts are intentionally omitted here so this report cannot silently retain stale counts after test additions.
 
 ## Sample scenarios
 
@@ -54,7 +46,7 @@ Total: **290 tests**.
 | Unavailable stock | `test_ignores_unavailable_limited_and_zero_quantity_resources` | Pass |
 | Severity level boundaries | `test_level_thresholds` | Pass |
 
-## Final-release feature coverage (0.12.0)
+## Final-release feature coverage (0.13.0)
 
 - Feed outage tests check one warning per provider failure streak, offline status, retry backoff, and recovery. Saved alerts remain available while a provider is offline.
 - Recommendation tests check current stock, simulated reservations, stale approvals returning 409 without changing pending state, rejection without stock, and competing approvals.
@@ -62,8 +54,8 @@ Total: **290 tests**.
 - Demo tests confirm scenario inventory sizes, visible shortfalls and preservation of active virtual assignments on repeat runs.
 - LLM smoke tests cover disabled/keyless no-write skips, agent modes/rationales, rules fallback and safe error output.
 - Final-polish contract tests cover no-environment-variable defaults, SafetyBanner removal and retained safety disclaimers.
-- Release tests cover the gated AUTO demo launcher; system-status tests cover LLM/AUTO flags and key non-disclosure.
-- Gemini tests cover process-memory configuration/clear/failure behavior, secret non-disclosure, the Google-compatible endpoint, Bearer auth and JSON Schema response mode.
+- Release tests cover the gated AUTO demo launcher; system-status tests cover LLM/AUTO flags, request-scoped visitor AI mode, key non-disclosure and Gemini runtime access restrictions.
+- Gemini tests cover process-memory configuration/clear/failure behavior, local-client restrictions (including missing-client fail-closed behaviour), environment-pool override/restore, credential redaction, secret non-disclosure, the Google-compatible endpoint, Bearer auth and JSON Schema response mode.
 - The release verifier checks the stale-stock HTTP 409/pending-state contract, virtual AUTO cyclone flow, `/api/system/status`, and deterministic 56-request Postman export.
 
 ## Postman API collection
@@ -153,3 +145,8 @@ These manual UI/client checks were not represented as completed by the pytest/bu
 
 - Added `backend/app/reservations.py`, migration `016_create_recommendation_reservations`, `backend/tests/test_recommendation_reservations.py`, and `backend/tests/test_offline_defaults.py`.
 - Added workflow Postman collection in `docs/postman/ResQ_Command_API.postman_collection.json`, rendered OpenStreetMap screenshots `11` & `12`, and usability facilitator script + blank results template in `docs/usability/`.
+
+
+## Public deployment verification boundary
+
+The public Vercel demo runs in public-demo mode. The backend blocks public Gemini-key configuration and external-feed sync, makes dispatch settings read-only, applies a per-instance in-memory request limit, and seeds synthetic scenarios when a fresh function instance has an empty local database. Vercel function-local SQLite is not durable across cold starts or instances. The demo has no authenticated user accounts or role-based access control; the in-memory request limit is only a best-effort guardrail and is not a global quota. Platform Gemini credentials are server-side, but visitor-triggered advisory calls can consume configured provider quota. Do not enter personal, confidential, or real incident information.

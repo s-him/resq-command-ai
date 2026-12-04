@@ -51,7 +51,7 @@ This repository contains a full-stack academic decision-support prototype:
 │   ├── examples/                    # Sample JSON request payloads for curl/PowerShell demos
 │   ├── scripts/export_postman.py    # Generate docs/postman_collection.json from app.openapi()
 │   ├── scripts/llm_smoke_test.py    # Optional configured-provider smoke test
-│   ├── tests/                       # Backend pytest suite (290 tests at this revision; temporary SQLite DBs)
+│   ├── tests/                       # Backend pytest suite (320 tests at this revision; temporary SQLite DBs)
 │   ├── requirements.txt             # Python dependencies
 │   └── README.md                    # Detailed backend API & database schema reference
 ├── scripts/
@@ -89,7 +89,7 @@ docs/postman_collection.json is a Postman v2.1 collection generated from the cur
 - [Changelog](CHANGELOG.md)
 - [Test report](docs/TEST_REPORT.md)
 - [Postman API collection](docs/postman_collection.json) — import into Postman; generated from FastAPI OpenAPI.
-- [Usability review form](docs/USABILITY_REVIEW.md)
+- [Usability review protocol](docs/usability/USABILITY_REVIEW_SCRIPT.md) and [blank results template](docs/usability/USABILITY_RESULTS_TEMPLATE.md)
 - [Final report draft](docs/FINAL_REPORT.md)
 
 ## Prerequisites
@@ -241,7 +241,7 @@ project statement to code, API endpoints, test evidence and screenshots, plus th
 architecture summary, honest limitations and likely viva questions. The matching
 implementation matrix is also in [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
 
-Current release version: **0.12.0** (shown in the sidebar and `GET /api/system/status`). The backend suite has **290 tests**.
+Current release version: **0.13.0** (shown in the sidebar and `GET /api/system/status`). The backend suite has **320 passing tests** in the 4 December 2026 release verification.
 See [CHANGELOG.md](CHANGELOG.md) for this release’s changes.
 
 ## Running Automated Checks & Production Build
@@ -778,3 +778,12 @@ Contributions are welcome!
 - **Atomic approval & virtual reservation (`migration 016`):** Approving a recommendation re-checks stock and writes `active` rows in `recommendation_reservations` inside one `BEGIN IMMEDIATE` transaction (`stock_reserved: true`, `dispatch_executed: false`, `operator_identity_verified: false`). Stale stock returns `409 Conflict` with per-resource `conflicts` and rolls back cleanly.
 - **Offline-first startup:** `RESQ_ALERT_AUTO_SYNC_ENABLED` defaults to `false` so local startup makes zero automatic GDACS/USGS requests.
 - **Additional evidence:** Curated workflow Postman collection in `docs/postman/`, rendered OpenStreetMap sample screenshots (`docs/screenshots/11-map-no-coordinates-sample.png` and `12-map-with-coordinates-sample.png`), and facilitator script + blank results template in `docs/usability/`.
+
+
+## Public demo deployment
+
+The public demo is hosted at https://resq-command-ai.vercel.app. It is an unauthenticated academic demonstration, not a multi-user operational service. Public-demo mode blocks Gemini key configuration and manual external-feed sync, keeps dispatch settings read-only, and applies a modest per-instance in-memory request limit. That limit is not a durable global quota or a substitute for authentication. Platform Gemini credentials remain server-side; public visitors may still cause configured advisory calls, so the deployment owner must monitor provider usage and configure provider-side quotas. Do not submit personal, confidential, or operational emergency data.
+
+Vercel Functions do not provide durable local SQLite storage. Each fresh function instance seeds synthetic scenarios when its local database is empty; user edits and generated records are temporary and may disappear on a cold start or when another instance handles the request. Do not treat the public demo as persistent storage.
+
+Visitor AI mode is request-scoped: Auto may use the configured LLM with deterministic fallback, while Rules only suppresses LLM calls for that browser's requests. It does not change another visitor's mode or the deterministic severity, priority, stock-validation, or dispatch controls.
