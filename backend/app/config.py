@@ -14,7 +14,7 @@ from contextvars import ContextVar
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 APP_NAME = "Autonomous Multi-Agent Disaster Relief & Emergency Dispatch Engine"
-APP_VERSION = "0.12.0"
+APP_VERSION = "0.13.0"
 APP_DESCRIPTION = (
     "Academic prototype for a college mini-project. "
     "Uses manually entered reports and read-only public alerts from GDACS and USGS. "

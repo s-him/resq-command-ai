@@ -1,14 +1,13 @@
 # Autonomous Multi-Agent Disaster Relief & Emergency Dispatch Engine
 
-**Final project report (draft · release 0.12.0)** · GLA University · B.Tech CS (AI/ML) · 2026-2027
+**Final project report (draft · release 0.13.0)** · GLA University · B.Tech CS (AI/ML) · 2026-2027
 
 > ACADEMIC PROTOTYPE | DEMO DATA IS SIMULATED | AUTO DISPATCH IS VIRTUAL | NOT FOR REAL EMERGENCIES
 
 **Team:** Kinjal Mishra, Himanshu Saini, Jatin Kumar, Jayant Choudhary
 **Guides:** Mr. Preshit Desai and Ms. Anushka Shukla
 
-> Draft for the team to review. Adapt it to the college format and add the usability
-> results, individual contributions and actual project timeline.
+> Technical source report for the college-format document. The three-classmate usability sessions and human sign-offs are pending; do not present them as completed.
 
 ## 1. Abstract
 
@@ -20,6 +19,16 @@ Coordinators facing several incidents need to compare severity, identify urgent 
 see suitable resources. The objectives are to record incidents, validate them, score and
 rank them transparently, match resources, record operator decisions, and show the results
 in one dashboard.
+
+"## 2A. Project statement-to-implementation mapping
+
+| Project-statement claim | Implementation in ResQ Command | Boundary |
+|---|---|---|
+| Agents detect and assess incidents | GDACS/USGS adapters ingest read-only provider alerts; five specialist incident agents produce explainable traces for an incident | Feed ingestion and agent assessment do not predict disasters or independently verify field truth |
+| AI supports severity analysis | SeverityAgent may add an optional LLM rationale; the numeric severity score and six-factor breakdown are deterministic rules | LLM text cannot change the score or severity band |
+| Incidents and affected areas are prioritised | Deterministic priority ordering uses severity score, people affected, report time and ID; area grouping is based on recorded location text | No geocoding-based administrative boundary or population model |
+| Resources are coordinated | Rule-based matching suggests resources and reports shortages; approvals re-check stock transactionally | Inventory is a prototype register; reservations are virtual |
+| Dispatch can be automatic | Gated AUTO mode creates virtual assignments above a configured severity threshold, subject to the pause switch and audit log | No real responder, vehicle, emergency service, or physical stock is touched; MANUAL remains the default |
 
 ## 3. Architecture
 
@@ -72,7 +81,7 @@ Git and GitHub.
 
 ## 7. Testing
 
-On 30 November 2026, 290 backend tests passed (one existing Starlette/httpx deprecation warning) and the frontend production build passed. The one-command release verifier also passed its isolated API acceptance flow and Postman collection consistency check. Human browser checks, the live-provider LLM smoke test, and the three-classmate usability review remain outstanding; see TEST_REPORT.md.
+On 4 December 2026, 320 backend tests passed (one existing Starlette/httpx deprecation warning) and the frontend production build passed. The isolated end-to-end acceptance script passed, including stale-stock HTTP 409 and three virtual AUTO assignments; the frontend production build passed. The real-provider Gemini noke test, human-led three-classmate usability sessions, and fresh manual browser checks remain outstanding; see TEST_REPORT.md.
 See `TEST_REPORT.md` for coverage and gaps. The classmate usability review is pending.
 
 ## 8. Screenshots
@@ -93,7 +102,13 @@ captured; retake the map views with an internet connection.
 
 ## 9. Limitations
 
-No login or roles; unvalidated severity weights and demonstration allocation ratios; straight-line distances only; vulnerable groups are operator-reported with keyword fallback only when no groups are selected; live resource inventory integration is absent; not suitable for real emergency use.
+No login or roles; public-demo requests are guarded by a per-instance in-memory limit rather than authenticated quotas; unvalidated severity weights and demonstration allocation ratios; straight-line distances only; vulnerable groups are operator-reported with keyword fallback only when no groups are selected; live resource inventory integration is absent; not suitable for real emergency use.
+
+## 9A. Public demo deployment
+
+The public demonstration is hosted at https://resq-command-ai.vercel.app. It has no authenticated user accounts or role-based access control. Public-demo mode blocks Gemini-key-configuration and external-feed sync, makes dispatch settings read-only, and applies a modest per-instance in-memory request limit. That limit is not a durable global quota or a substitute for authentication. Server-owned Gemini credentials are not returned to the browser, but visitor-triggered advisory calls can consume the configured provider quota; provider-side quotas and usage monitoring remain necessary.
+
+Vercel Functions do not provide durable local SQLite storage. Each fresh function instance seeds the synthetic cyclone, flood and earthquake scenarios when its local database is empty. User edits and generated records are temporary and may disappear on cold starts or when a different instance handles a request. The public demo is for evaluation only; do not enter personal, confidential or real emergency information.
 
 ## 10. Future work
 
@@ -113,3 +128,7 @@ Role-based login, verified resource inventory integrations, road-distance estima
 
 ![Map — sample incident without coordinates](screenshots/11-map-no-coordinates-sample.png)
 ![Map — geocoded SIMULATED flood incidents and resources](screenshots/12-map-with-coordinates-sample.png)
+
+### Optional Gemini Advisory Explanation Evidence (Simulated Incident)
+
+![Incident details with deterministic severity breakdown and optional LLM advisory badges](evidence/incident-llm-badge.png)

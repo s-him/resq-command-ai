@@ -189,7 +189,11 @@ def test_gemini_provider_error_is_reported_without_leaking_api_key():
     assert secret not in str(raised.value)
 
 
-def test_gemini_account_pool_rotates_after_quota_failure():
+def test_gemini_account_pool_rotates_after_quota_failure(monkeypatch):
+    from itertools import count
+    import app.llm.client as llm_client_module
+
+    monkeypatch.setattr(llm_client_module, "_KEY_COUNTER", count())
     seen = []
 
     def handler(request):
@@ -214,3 +218,35 @@ def test_gemini_account_pool_rotates_after_quota_failure():
 
     assert result.summary == "fallback account worked"
     assert seen == ["Bearer AIza-account-a-key-123456", "Bearer AIza-account-b-key-123456"]
+
+
+def test_gemini_provider_error_redacts_aq_token_and_pool_credentials():
+    from app.llm import LLMRequestError
+
+    aq_secret = "AQ.test_token_redaction_check_0123456789abcdef"
+    pool_secret = "AIza-pool-secondary-secret-key-987654321"
+
+    def handler(request):
+        return httpx.Response(
+            403,
+            json={"error": {"message": f"Invalid credentials: {aq_secret} / {pool_secret}"}},
+        )
+
+    pool_settings = {
+        "enabled": True,
+        "provider": "gemini",
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "api_keys": [
+            {"id": "a", "label": "Account A", "api_key": aq_secret, "model": "gemini-3.8-flash"},
+            {"id": "b", "label": "Account B", "api_key": pool_secret, "model": "gemini-3.8-flash"},
+        ],
+        "model": "gemini-3.8-flash",
+        "timeout_seconds": 1.5,
+    }
+    client = LLMClient(settings_provider=lambda: pool_settings, transport=httpx.MockTransport(handler))
+    with pytest.raises(LLMRequestError) as raised:
+        client.complete_json(system_prompt="Return JSON only.", user_payload={}, response_model=ExampleReply)
+
+    assert aq_secret not in str(raised.value)
+    assert pool_secret not in str(raised.value)
+    assert "[redacted]" in str(raised.value)
