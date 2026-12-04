@@ -28,3 +28,24 @@ SQLite or browser storage and are cleared when the backend stops. `GET
 /api/system/status` exposes only the configured/enabled flags and model, not the key.
 The app has no login/roles, so keep it on trusted localhost and do not expose the
 settings route to untrusted users.
+
+
+## Platform-owned Gemini account pool
+
+For a deployment-owned pool, configure `RESQ_GEMINI_ACCOUNTS` as a JSON array in
+the backend's server-side environment (never in `VITE_*` variables or source):
+
+```json
+[
+  {"label": "Personal account A", "api_key": "YOUR_KEY_A", "model": "gemini-3.8-flash"},
+  {"label": "Personal account B", "api_key": "YOUR_KEY_B", "model": "gemini-3.8-flash"}
+]
+```
+
+Each entry should use a key from an independently managed Google account/project.
+The backend rotates its starting credential between requests and retries another
+configured account after HTTP 401, 403, 429 or 503. Other errors are returned
+without retry. Status exposes only labels/models/count, never key material. On
+serverless hosting the pool is loaded from deployment environment variables at
+cold start; it is not written to ephemeral process memory. Account rotation is
+for resilience and legitimate capacity management, not quota circumvention.

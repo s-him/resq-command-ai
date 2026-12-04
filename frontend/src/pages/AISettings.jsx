@@ -19,6 +19,10 @@ export default function AISettings() {
 
   const configured = Boolean(systemStatus?.llm_configured);
   const isGemini = systemStatus?.llm_provider === "gemini";
+  const platformAccounts = Array.isArray(systemStatus?.llm_accounts) ? systemStatus.llm_accounts : [];
+  const platformAccountCount = Number(systemStatus?.llm_account_count || platformAccounts.length || 0);
+  const platformManaged = systemStatus?.llm_credential_source === "environment";
+  const publicDemoMode = import.meta.env.VITE_PUBLIC_DEMO_MODE === "true";
 
   useEffect(() => {
     if (systemStatus?.llm_model && isGemini) {
@@ -94,9 +98,31 @@ export default function AISettings() {
         <div className="ai-current-status">
           <div><span className="ai-status-label">Provider</span><strong>{systemStatus?.llm_provider || "Not configured"}</strong></div>
           <div><span className="ai-status-label">Model</span><strong>{systemStatus?.llm_model || "—"}</strong></div>
-          <div><span className="ai-status-label">Credential</span><strong>{isGemini && configured ? "Configured · hidden" : "Not configured for Gemini"}</strong></div>
+          <div><span className="ai-status-label">Platform accounts</span><strong>{platformAccountCount || (isGemini && configured ? "1 local" : "0 configured")}</strong></div>
         </div>
 
+        <div className="ai-account-pool">
+          <div className="ai-account-pool-heading">
+            <div><h4>Platform Gemini account pool</h4><p>Private credentials managed by the ResQ deployment owner.</p></div>
+            <span className={`status-badge ${platformAccountCount ? "status-available" : "status-pending"}`}>{platformAccountCount ? `${platformAccountCount} configured` : "Not configured"}</span>
+          </div>
+          {platformAccounts.length > 0 ? (
+            <div className="ai-account-list">
+              {platformAccounts.map((account) => (
+                <div className="ai-account-row" key={account.id}>
+                  <span className="ai-account-icon"><Icon name="cpu" size={15} /></span>
+                  <div><strong>{account.label}</strong><span>{account.model} · {account.source === "environment" ? "Server environment" : "Runtime credential"}</span></div>
+                  <span className="ai-account-state"><Icon name="checkCircle" size={14} /> Configured</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="ai-account-empty">No platform-owned account pool is configured on this deployment yet.</p>
+          )}
+          {platformManaged && <p className="form-hint">Credentials are loaded from the server-only RESQ_GEMINI_ACCOUNTS environment variable. Secret values are never returned to this page.</p>}
+        </div>
+
+        {publicDemoMode && <div className="ai-settings-message is-error" role="note"><Icon name="info" size={16} />Local credential changes are disabled on the public demo. Platform-owned accounts are supplied securely by the deployment owner.</div>}
         <form className="ai-settings-form" onSubmit={handleSave}>
           <label className="form-field">
             <span className="form-label">Gemini API key</span>
@@ -110,6 +136,7 @@ export default function AISettings() {
                 autoCapitalize="none"
                 spellCheck="false"
                 required
+                disabled={publicDemoMode}
                 minLength={16}
                 maxLength={512}
               />
@@ -129,6 +156,7 @@ export default function AISettings() {
               placeholder={DEFAULT_MODEL}
               autoComplete="off"
               required
+              disabled={publicDemoMode}
               minLength={3}
               maxLength={100}
             />
@@ -139,7 +167,7 @@ export default function AISettings() {
           {message && <div className="ai-settings-message is-success" role="status"><Icon name="checkCircle" size={16} />{message}</div>}
 
           <div className="ai-settings-actions">
-            <button type="submit" className="btn btn-primary" disabled={saving || !apiKey.trim()}>
+            <button type="submit" className="btn btn-primary" disabled={publicDemoMode || saving || !apiKey.trim()}>
               <Icon name={saving ? "refresh" : "activity"} size={16} className={saving ? "spin" : ""} />
               <span>{saving ? "Testing and saving..." : "Test connection & save"}</span>
             </button>
@@ -157,7 +185,7 @@ export default function AISettings() {
         <Icon name="shield" size={18} />
         <div>
           <strong>Credential handling</strong>
-          <p>The key is kept only in backend process memory. It is not written to a file, database, or browser storage, and is forgotten when the backend restarts. Enter it again after a restart. Do not expose this unauthenticated prototype to an untrusted network.</p>
+          <p>Platform account keys are loaded from server-side environment configuration and never returned to the browser. The single-key form below is for a trusted local operator session and remains process-memory-only. Do not add secrets to frontend code, browser storage, Git, or chat.</p>
         </div>
       </section>
 
@@ -166,10 +194,11 @@ export default function AISettings() {
         <ol>
           <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio API keys</a>.</li>
           <li>Create or copy a key for a project with Gemini API access.</li>
-          <li>Paste it above and select a model available to that key.</li>
-          <li>Choose <strong>Test connection &amp; save</strong>. New agent runs will then use Gemini; older saved traces are unchanged.</li>
+          <li>For a local test, paste one key above and select a model available to it.</li>
+          <li>For the platform pool, configure <code>RESQ_GEMINI_ACCOUNTS</code> as a server-only environment variable on the deployment. Add one JSON entry per separately managed account/project, with <code>label</code>, <code>api_key</code>, and optional <code>model</code>.</li>
+          <li>New agent runs rotate through the configured pool and retry another account after authentication, quota, or service-unavailable errors.</li>
         </ol>
-        <p className="text-muted">Gemini usage may be subject to Google quotas and billing for your project. The LLM remains advisory; severity scoring, priority, stock validation and dispatch safeguards stay rule-based.</p>
+        <p className="text-muted">Use independently managed Google accounts/projects with legitimate quota and billing arrangements. Account rotation is for availability and failover, not bypassing provider limits. The LLM remains advisory; severity scoring, priority, stock validation and dispatch safeguards stay rule-based.</p>
       </section>
     </div>
   );

@@ -189,3 +189,24 @@ def test_public_demo_does_not_reseed_nonempty_instance(monkeypatch):
     monkeypatch.setattr(demo_service, "run_demo_scenario", lambda scenario: pytest.fail("unexpected reseed"))
 
     main_module._seed_public_demo_if_empty()
+
+
+def test_system_status_exposes_pool_metadata_but_never_account_secrets(client, monkeypatch):
+    import json
+
+    first = "AIza-account-one-secret-123456789"
+    second = "AIza-account-two-secret-123456789"
+    monkeypatch.setenv("RESQ_GEMINI_ACCOUNTS", json.dumps([
+        {"label": "Personal account A", "api_key": first, "model": "gemini-3.8-flash"},
+        {"label": "Personal account B", "api_key": second, "model": "gemini-3.8-flash"},
+    ]))
+
+    response = client.get("/api/system/status")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["llm_enabled"] is True
+    assert body["llm_configured"] is True
+    assert body["llm_account_count"] == 2
+    assert [item["label"] for item in body["llm_accounts"]] == ["Personal account A", "Personal account B"]
+    assert first not in response.text and second not in response.text
+    assert "api_key" not in response.text
