@@ -33,14 +33,21 @@ function kindForStatus(status) {
   return "http";
 }
 
+export function getVisitorAiMode() {
+  try { return localStorage.getItem("resq-ai-mode") === "rules" ? "rules" : "auto"; }
+  catch { return "auto"; }
+}
+
 export async function request(path, { method = "GET", body, signal } = {}) {
   let response;
+  const headers = { "X-ResQ-AI-Mode": getVisitorAiMode() };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       signal,
       // Only send a JSON content type when there is a body (keeps GETs simple for CORS).
-      headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
+      headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch (error) {

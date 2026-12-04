@@ -25,6 +25,8 @@ from app.config import (
     APP_VERSION,
     GDACS_SYNC_INTERVAL_SECONDS,
     USGS_SYNC_INTERVAL_SECONDS,
+    set_request_ai_mode,
+    reset_request_ai_mode,
 )
 from app.database import init_database
 from app.errors import validation_error_handler
@@ -127,6 +129,16 @@ app = FastAPI(
 _PUBLIC_DEMO_REQUESTS: dict[str, tuple[float, int]] = {}
 _PUBLIC_DEMO_WINDOW_SECONDS = 60.0
 _PUBLIC_DEMO_MAX_REQUESTS = 120
+
+
+@app.middleware("http")
+async def visitor_ai_preference(request, call_next):
+    """Apply each browser visitor's AI preference to this request only."""
+    token = set_request_ai_mode(request.headers.get("x-resq-ai-mode", "auto"))
+    try:
+        return await call_next(request)
+    finally:
+        reset_request_ai_mode(token)
 
 
 @app.middleware("http")
