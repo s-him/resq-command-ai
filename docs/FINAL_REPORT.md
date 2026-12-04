@@ -113,3 +113,7 @@ Role-based login, verified resource inventory integrations, road-distance estima
 
 ![Map — sample incident without coordinates](screenshots/11-map-no-coordinates-sample.png)
 ![Map — geocoded SIMULATED flood incidents and resources](screenshots/12-map-with-coordinates-sample.png)
+
+### Optional Gemini Advisory Explanation Evidence (Simulated Incident)
+
+![Incident details with deterministic severity breakdown and optional LLM advisory badges](evidence/incident-llm-badge.png)

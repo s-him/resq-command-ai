@@ -20,7 +20,6 @@ export default function AISettings() {
   const configured = Boolean(systemStatus?.llm_configured);
   const isGemini = systemStatus?.llm_provider === "gemini";
   const platformAccounts = Array.isArray(systemStatus?.llm_accounts) ? systemStatus.llm_accounts : [];
-  const platformAccountCount = Number(systemStatus?.llm_account_count || platformAccounts.length || 0);
   const platformManaged = systemStatus?.llm_credential_source === "environment";
   const publicDemoMode = import.meta.env.VITE_PUBLIC_DEMO_MODE === "true";
 
@@ -98,13 +97,13 @@ export default function AISettings() {
         <div className="ai-current-status">
           <div><span className="ai-status-label">Provider</span><strong>{systemStatus?.llm_provider || "Not configured"}</strong></div>
           <div><span className="ai-status-label">Model</span><strong>{systemStatus?.llm_model || "—"}</strong></div>
-          <div><span className="ai-status-label">Platform accounts</span><strong>{platformAccountCount || (isGemini && configured ? "1 local" : "0 configured")}</strong></div>
+          <div><span className="ai-status-label">Platform accounts</span><strong>{platformAccounts.length > 0 ? `${platformAccounts.length} configured` : (isGemini && configured ? "1 local" : "0 configured")}</strong></div>
         </div>
 
         <div className="ai-account-pool">
           <div className="ai-account-pool-heading">
             <div><h4>Platform Gemini account pool</h4><p>Private credentials managed by the ResQ deployment owner.</p></div>
-            <span className={`status-badge ${platformAccountCount ? "status-available" : "status-pending"}`}>{platformAccountCount ? `${platformAccountCount} configured` : "Not configured"}</span>
+            <span className={`status-badge ${platformAccounts.length ? "status-available" : "status-pending"}`}>{platformAccounts.length ? `${platformAccounts.length} configured` : "Not configured"}</span>
           </div>
           {platformAccounts.length > 0 ? (
             <div className="ai-account-list">
@@ -171,8 +170,8 @@ export default function AISettings() {
               <Icon name={saving ? "refresh" : "activity"} size={16} className={saving ? "spin" : ""} />
               <span>{saving ? "Testing and saving..." : "Test connection & save"}</span>
             </button>
-            {isGemini && (
-              <button type="button" className="btn btn-secondary" onClick={handleClear} disabled={clearing || saving}>
+            {isGemini && configured && !platformManaged && (
+              <button type="button" className="btn btn-secondary" onClick={handleClear} disabled={publicDemoMode || clearing || saving}>
                 <Icon name="x" size={15} />
                 <span>{clearing ? "Clearing..." : "Clear Gemini key"}</span>
               </button>

@@ -181,9 +181,13 @@ class LLMClient:
             except ValueError:
                 provider_message = ""
             safe_message = str(provider_message or "No provider error message supplied.")[:400]
+            for credential in credentials:
+                candidate_key = str(credential.get("api_key", "")).strip()
+                if candidate_key:
+                    safe_message = safe_message.replace(candidate_key, "[redacted]")
             if api_key:
                 safe_message = safe_message.replace(api_key, "[redacted]")
-            safe_message = re.sub(r"AIza[0-9A-Za-z_-]{20,}", "[redacted]", safe_message)
+            safe_message = re.sub(r"(?:AIza|AQ\.)[0-9A-Za-z_.-]{20,}", "[redacted]", safe_message)
             raise LLMRequestError(
                 f"Gemini returned HTTP {exc.response.status_code}: {safe_message}"
             ) from exc

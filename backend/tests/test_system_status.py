@@ -210,3 +210,52 @@ def test_system_status_exposes_pool_metadata_but_never_account_secrets(client, m
     assert [item["label"] for item in body["llm_accounts"]] == ["Personal account A", "Personal account B"]
     assert first not in response.text and second not in response.text
     assert "api_key" not in response.text
+
+
+def test_gemini_configuration_rejects_remote_clients():
+    from fastapi import HTTPException
+    from starlette.requests import Request
+    from app.routers.system import _require_local_client
+
+    remote_req = Request({"type": "http", "client": ("203.0.113.10", 54321), "headers": []})
+    with pytest.raises(HTTPException) as raised:
+        _require_local_client(remote_req)
+    assert raised.value.status_code == 403
+
+    for local_host in ("127.0.0.1", "::1", "localhost", "testclient"):
+        local_req = Request({"type": "http", "client": (local_host, 54321), "headers": []})
+        _require_local_client(local_req)
+
+
+def test_runtime_gemini_key_overrides_and_restores_env_account_pool(client, monkeypatch):
+    import json
+    from app.config import get_llm_settings
+    from app.llm.client import _select_credentials
+    from app.routers import system as system_router
+
+    pool_key = "AIza-env-pool-secret-key-123456789"
+    runtime_key = "AIza-local-runtime-override-key-987654"
+    monkeypatch.setenv("RESQ_GEMINI_ACCOUNTS", json.dumps([
+        {"label": "Env Pool A", "api_key": pool_key, "model": "gemini-3.8-flash"},
+    ]))
+    monkeypatch.setattr(system_router, "_verify_gemini_connection", lambda api_key, model: None)
+
+    saved = client.post(
+        "/api/system/llm/gemini",
+        json={"api_key": runtime_key, "model": "gemini-2.5-flash"},
+    )
+    assert saved.status_code == 200
+    active_creds = _select_credentials(get_llm_settings())
+    assert active_creds == [{"api_key": runtime_key, "model": "gemini-2.5-flash"}]
+    status_during = client.get("/api/system/status").json()
+    assert status_during["llm_credential_source"] == "runtime"
+    assert status_during["llm_accounts"] == []
+    assert status_during["llm_model"] == "gemini-2.5-flash"
+
+    cleared = client.delete("/api/system/llm/gemini")
+    assert cleared.status_code == 200
+    restored_creds = _select_credentials(get_llm_settings())
+    assert restored_creds[0]["api_key"] == pool_key
+    status_after = client.get("/api/system/status").json()
+    assert status_after["llm_credential_source"] == "environment"
+    assert status_after["llm_account_count"] == 1

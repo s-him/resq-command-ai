@@ -18,6 +18,7 @@ os.environ.pop("LLM_API_KEY", None)
 os.environ.pop("LLM_PROVIDER", None)
 os.environ.pop("LLM_BASE_URL", None)
 os.environ.pop("LLM_MODEL", None)
+os.environ.pop("RESQ_GEMINI_ACCOUNTS", None)
 os.environ["RESQ_ALLOW_AUTO_DISPATCH"] = "true"
 
 from fastapi.testclient import TestClient  # noqa: E402

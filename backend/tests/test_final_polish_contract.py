@@ -13,6 +13,7 @@ def test_application_defaults_do_not_require_environment_variables(monkeypatch):
     monkeypatch.delenv("RESQ_USGS_SYNC_INTERVAL_SECONDS", raising=False)
     monkeypatch.delenv("LLM_ENABLED", raising=False)
     monkeypatch.delenv("LLM_API_KEY", raising=False)
+    monkeypatch.delenv("RESQ_GEMINI_ACCOUNTS", raising=False)
     monkeypatch.delenv("RESQ_ALLOW_AUTO_DISPATCH", raising=False)
 
     assert config._read_bool("RESQ_ALERT_AUTO_SYNC_ENABLED", True) is True

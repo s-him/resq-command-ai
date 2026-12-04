@@ -4,7 +4,7 @@ import re
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 
 from app import alert_service, dispatch_settings_repository
 from app.config import (
@@ -66,7 +66,7 @@ def _verify_gemini_connection(api_key: str, model: str) -> None:
         except (ValueError, AttributeError):
             provider_message = ""
         provider_message = provider_message[:350].replace(api_key, "[redacted]")
-        provider_message = re.sub(r"AIza[0-9A-Za-z_-]{20,}", "[redacted]", provider_message)
+        provider_message = re.sub(r"(?:AIza|AQ\.)[0-9A-Za-z_.-]{20,}", "[redacted]", provider_message)
         raise LLMRequestError(
             f"Gemini returned HTTP {exc.response.status_code}: "
             f"{provider_message or 'No provider error message supplied.'}"
@@ -128,9 +128,23 @@ def get_system_status() -> dict:
     }
 
 
+_LOCAL_CLIENT_HOSTS = {"127.0.0.1", "::1", "localhost", "testclient"}
+
+
+def _require_local_client(request: Request) -> None:
+    """Restrict unauthenticated runtime key configuration to local clients only."""
+    host = request.client.host if request.client else None
+    if host and host not in _LOCAL_CLIENT_HOSTS:
+        raise HTTPException(
+            status_code=403,
+            detail="Gemini runtime configuration is restricted to local development clients.",
+        )
+
+
 @router.post("/llm/gemini")
-def configure_gemini_llm(payload: GeminiConfigurationRequest) -> dict:
+def configure_gemini_llm(payload: GeminiConfigurationRequest, request: Request) -> dict:
     """Verify and configure Gemini for this backend process without persisting its key."""
+    _require_local_client(request)
     api_key = payload.api_key.strip()
     model = payload.model.strip()
     if not api_key or not model or any(character in api_key for character in "\r\n"):
@@ -159,7 +173,9 @@ def configure_gemini_llm(payload: GeminiConfigurationRequest) -> dict:
             "provider": "gemini",
             "base_url": GEMINI_OPENAI_BASE_URL,
             "api_key": api_key,
+            "api_keys": [],
             "model": model,
+            "credential_source": "runtime",
             # Gemini generation can be slower than the default 8-second timeout.
             "timeout_seconds": 30.0,
         }
@@ -175,8 +191,9 @@ def configure_gemini_llm(payload: GeminiConfigurationRequest) -> dict:
 
 
 @router.delete("/llm/gemini")
-def clear_gemini_llm() -> dict:
+def clear_gemini_llm(request: Request) -> dict:
     """Clear a UI-configured Gemini key from memory; environment settings may still apply."""
+    _require_local_client(request)
     clear_runtime_llm_settings()
     settings = get_llm_settings()
     return {
