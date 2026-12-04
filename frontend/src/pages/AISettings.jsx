@@ -3,7 +3,7 @@ import Icon from "../components/common/Icon";
 import { useData } from "../context/DataContext";
 import { useToast } from "../context/ToastContext";
 import { clearGeminiConfiguration, configureGemini } from "../services/llmSettingsService";
-import { getVisitorAiMode } from "../services/apiClient";
+import { getVisitorAiMode, setVisitorAiMode } from "../services/apiClient";
 
 const DEFAULT_MODEL = "gemini-3.8-flash";
 
@@ -20,6 +20,8 @@ export default function AISettings() {
   const [aiMode, setAiMode] = useState(getVisitorAiMode);
 
   const configured = Boolean(systemStatus?.llm_configured);
+  const visitorRulesOnly = aiMode === "rules";
+  const llmAvailable = Boolean(systemStatus?.llm_enabled && configured);
   const isGemini = systemStatus?.llm_provider === "gemini";
   const platformAccounts = Array.isArray(systemStatus?.llm_accounts) ? systemStatus.llm_accounts : [];
   const platformAccountCount = Number(systemStatus?.llm_account_count || platformAccounts.length || 0);
@@ -79,9 +81,9 @@ export default function AISettings() {
           <p className="page-subheading">Connect Gemini to the existing five-agent advisory pipeline.</p>
         </div>
         <div className="page-hero-actions">
-          <span className={`status-badge ${systemStatus?.llm_enabled && configured ? "status-available" : "status-pending"}`}>
-            <Icon name={systemStatus?.llm_enabled && configured ? "checkCircle" : "cpu"} size={13} />
-            {systemStatus?.llm_enabled && configured ? "LLM enabled" : "Rules fallback active"}
+          <span className={`status-badge ${visitorRulesOnly || !llmAvailable ? "status-pending" : "status-available"}`}>
+            <Icon name={visitorRulesOnly || !llmAvailable ? "cpu" : "checkCircle"} size={13} />
+            {visitorRulesOnly ? "Rules only for this browser" : llmAvailable ? "LLM active in Auto mode" : "Rules fallback active"}
           </span>
         </div>
       </section>
@@ -94,8 +96,8 @@ export default function AISettings() {
           </div>
         </div>
         <div className="ai-settings-actions" role="group" aria-label="Choose your AI mode">
-          <button type="button" className={`btn ${aiMode === "auto" ? "btn-primary" : "btn-secondary"}`} aria-pressed={aiMode === "auto"} onClick={() => { try { localStorage.setItem("resq-ai-mode", "auto"); } catch {} setAiMode("auto"); refreshAll(); toast({ type: "success", title: "AI-assisted mode enabled", message: "New requests use Gemini when configured, with automatic rules fallback." }); }}>AI-assisted (Auto)</button>
-          <button type="button" className={`btn ${aiMode === "rules" ? "btn-primary" : "btn-secondary"}`} aria-pressed={aiMode === "rules"} onClick={() => { try { localStorage.setItem("resq-ai-mode", "rules"); } catch {} setAiMode("rules"); refreshAll(); toast({ type: "success", title: "Rules-only mode enabled", message: "Your new requests will not call the LLM." }); }}>Rules only</button>
+          <button type="button" className={`btn ${aiMode === "auto" ? "btn-primary" : "btn-secondary"}`} aria-pressed={aiMode === "auto"} onClick={() => { setVisitorAiMode("auto"); setAiMode("auto"); refreshAll(); toast({ type: "success", title: "AI-assisted mode enabled", message: "New requests use Gemini when configured, with automatic rules fallback." }); }}>AI-assisted (Auto)</button>
+          <button type="button" className={`btn ${aiMode === "rules" ? "btn-primary" : "btn-secondary"}`} aria-pressed={aiMode === "rules"} onClick={() => { setVisitorAiMode("rules"); setAiMode("rules"); refreshAll(); toast({ type: "success", title: "Rules-only mode enabled", message: "Your new requests will not call the LLM." }); }}>Rules only</button>
         </div>
         <p className="form-hint">Auto uses the configured LLM when available and falls back to deterministic rules on failure. Rules only disables LLM calls for your requests. Existing agent traces are not changed.</p>
       </section>
