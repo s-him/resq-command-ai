@@ -1,600 +1,480 @@
-"""
-Data shapes (schemas) for the API, built with Pydantic.
+from datetime import datetime
 
-Pydantic checks every incoming request against these classes. If a field is
-missing or has the wrong type/value, FastAPI automatically rejects the request
-with a clear error message - our code never sees the bad data.
-"""
+import math
 
-from datetime import datetime, timedelta, timezone
-from typing import Any, Literal
-from enum import Enum
-
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 
-class HazardType(str, Enum):
-    """Allowed kinds of hazard. Using a fixed list keeps the data consistent."""
-
-    FLOOD = "flood"
-    EARTHQUAKE = "earthquake"
-    FIRE = "fire"
-    CYCLONE = "cyclone"
-    LANDSLIDE = "landslide"
-    BUILDING_COLLAPSE = "building_collapse"
-    CHEMICAL_SPILL = "chemical_spill"
-    OTHER = "other"
+# These are stable API/database codes.  Frontends translate their labels; they
+# must not send translated labels as values used in allocation calculations.
+SUPPORTED_DISASTER_TYPES = ("earthquake", "flood", "cyclone", "drought", "wildfire")
 
 
-class HelpType(str, Enum):
-    """Allowed kinds of help a report can ask for."""
-
-    RESCUE = "rescue"
-    MEDICAL = "medical"
-    EVACUATION = "evacuation"
-    SHELTER = "shelter"
-    FOOD = "food"
-    WATER = "water"
-    FIREFIGHTING = "firefighting"
-    OTHER = "other"
+class UserRegister(BaseModel):
+    email: EmailStr
+    full_name: str = Field(min_length=2, max_length=120)
+    password: str = Field(min_length=8, max_length=128)
 
 
-class VulnerableGroup(str, Enum):
-    """Explicitly reported groups needing additional protection during a disaster."""
-
-    CHILDREN = "children"
-    ELDERLY = "elderly"
-    HOSPITAL = "hospital"
-    SCHOOL = "school"
-    PREGNANT_WOMEN = "pregnant_women"
-    DISABLED = "disabled"
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=128)
 
 
-class IncidentStatus(str, Enum):
-    """Lifecycle status of an incident. Only open incidents are priority-ranked."""
-
-    OPEN = "open"
-    RESOLVED = "resolved"
-    CLOSED = "closed"
+class UserUpdate(BaseModel):
+    full_name: str = Field(min_length=2, max_length=120)
 
 
-class SeverityLevel(str, Enum):
-    """Severity levels, from least to most severe."""
-
-    LOW = "Low"
-    MEDIUM = "Medium"
-    HIGH = "High"
-    CRITICAL = "Critical"
-
-
-class SeverityFactor(BaseModel):
-    """One rule that contributed points to the severity score."""
-
-    factor: str  # e.g. "people_affected"
-    points: int  # points this factor added
-    max_points: int  # the most this factor can ever add
-    reason: str  # short human-readable reason
-
-
-class SeverityAssessment(BaseModel):
-    """The calculated severity of an incident (prototype estimate, see severity.py)."""
-
-    score: int
-    max_score: int
-    level: SeverityLevel
-    explanation: str
-    factors: list[SeverityFactor]
-    rules_version: str
-    disclaimer: str
-
-
-class IncidentCreate(BaseModel):
-    """What a client must send to POST /api/incidents."""
-
-    model_config = ConfigDict(
-        str_strip_whitespace=True,  # "  flood  " -> "flood"; "   " counts as empty
-        extra="forbid",  # reject unknown fields (e.g. a client trying to set "id" or "status")
-        json_schema_extra={
-            "examples": [
-                {
-                    "hazard_type": "flood",
-                    "description": "Water entering ground-floor homes near the river bank.",
-                    "location": "Ward 12, Riverside Road",
-                    "reported_at": "2026-11-19T10:30:00+05:30",
-                    "people_affected": 40,
-                    "help_needed": ["evacuation", "food"],
-                    "vulnerable_groups": ["children", "elderly"],
-                }
-            ]
-        },
-    )
-
-    hazard_type: HazardType
-    description: str = Field(min_length=10, max_length=1000)
-    location: str = Field(min_length=2, max_length=200)
-    reported_at: datetime
-    event_at: datetime | None = None
-    people_affected: int = Field(ge=0, le=1_000_000)
-    help_needed: list[HelpType] = Field(min_length=1, max_length=len(HelpType))
-    vulnerable_groups: list[VulnerableGroup] = Field(
-        default_factory=list,
-        max_length=len(VulnerableGroup),
-        description="Optional, operator-reported vulnerable groups at risk.",
-    )
-    latitude: float | None = Field(default=None, ge=-90, le=90)
-    longitude: float | None = Field(default=None, ge=-180, le=180)
-    hazard_magnitude: float | None = Field(default=None, ge=0, le=100000)
-    hazard_magnitude_unit: str | None = Field(default=None, min_length=1, max_length=30)
-    provider_alert_level: Literal["red", "orange", "green"] | None = None
-
-    @field_validator("hazard_magnitude_unit")
-    @classmethod
-    def normalize_hazard_magnitude_unit(cls, value: str | None) -> str | None:
-        return value.strip().lower() if value else None
-
-    @field_validator("provider_alert_level", mode="before")
-    @classmethod
-    def normalize_provider_alert_level(cls, value: str | None) -> str | None:
-        return value.strip().lower() if value else None
-
-    @model_validator(mode="after")
-    def coordinates_must_be_paired(self) -> "IncidentCreate":
-        """If one coordinate is provided, the other must be provided too."""
-        if (self.latitude is None) != (self.longitude is None):
-            raise ValueError("Provide both latitude and longitude, or leave both empty")
-        if (self.hazard_magnitude is None) != (self.hazard_magnitude_unit is None):
-            raise ValueError("Provide both hazard_magnitude and hazard_magnitude_unit, or leave both empty")
-        return self
-
-    @field_validator("event_at")
-    @classmethod
-    def event_at_not_in_future(cls, value: datetime | None) -> datetime | None:
-        """An event time cannot be materially in the future."""
-        if value is None:
-            return None
-        now = datetime.now(value.tzinfo) if value.tzinfo else datetime.now()
-        if value > now + timedelta(minutes=5):
-            raise ValueError("event_at cannot be in the future")
-        return value
-
-    @field_validator("reported_at")
-    @classmethod
-    def reported_at_not_in_future(cls, value: datetime) -> datetime:
-        """A report cannot come from the future (5 minutes allowed for clock differences)."""
-        now = datetime.now(value.tzinfo) if value.tzinfo else datetime.now()
-        if value > now + timedelta(minutes=5):
-            raise ValueError("reported_at cannot be in the future")
-        return value
-
-    @field_validator("help_needed")
-    @classmethod
-    def help_needed_no_duplicates(cls, value: list[HelpType]) -> list[HelpType]:
-        """Each type of help should be listed only once."""
-        if len(value) != len(set(value)):
-            raise ValueError("help_needed must not contain duplicates")
-        return value
-
-    @field_validator("vulnerable_groups")
-    @classmethod
-    def vulnerable_groups_no_duplicates(
-        cls, value: list[VulnerableGroup]
-    ) -> list[VulnerableGroup]:
-        if len(value) != len(set(value)):
-            raise ValueError("vulnerable_groups must not contain duplicates")
-        return value
-
-
-class Incident(BaseModel):
-    """What the API sends back: the saved incident, including server-set fields."""
-
+class UserResponse(BaseModel):
     id: int
-    hazard_type: HazardType
-    description: str
-    location: str
-    reported_at: datetime
-    event_at: datetime | None = None
-    people_affected: int
-    help_needed: list[HelpType]
-    vulnerable_groups: list[VulnerableGroup] = Field(default_factory=list)
-    status: IncidentStatus
-    created_at: datetime
-    severity: SeverityAssessment
-    latitude: float | None = None
-    longitude: float | None = None
-    hazard_magnitude: float | None = None
-    hazard_magnitude_unit: str | None = None
-    provider_alert_level: Literal["red", "orange", "green"] | None = None
-
-
-
-class IncidentStatusUpdate(BaseModel):
-    """Request to move an incident through its operator-managed lifecycle."""
-
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-    status: IncidentStatus
-    note: str | None = Field(default=None, max_length=500)
-
-    @field_validator("note")
-    @classmethod
-    def blank_note_as_none(cls, value: str | None) -> str | None:
-        return value or None
-
-
-class IncidentOperatorNote(BaseModel):
-    """A free-form operational update recorded in the incident timeline."""
-
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-    note: str = Field(min_length=3, max_length=1000)
-
-
-class IncidentUpdateEntry(BaseModel):
-    id: int
-    incident_id: int
-    event_type: str
-    previous_status: IncidentStatus | None = None
-    new_status: IncidentStatus | None = None
-    note: str | None = None
+    email: EmailStr
+    full_name: str
     created_at: datetime
 
-
-class IncidentUpdateList(BaseModel):
-    incident_id: int
-    count: int
-    active_simulation_count: int
-    updates: list[IncidentUpdateEntry]
-    disclaimer: str
+    model_config = ConfigDict(from_attributes=True)
 
 
-class PriorityInfo(BaseModel):
-    """Where an incident sits in the priority list, and why."""
-
-    rank: int  # 1 = highest priority
-    explanation: str
-
-
-class PrioritizedIncident(Incident):
-    """An incident plus its position in the priority list."""
-
-    priority: PriorityInfo
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse
 
 
-class PriorityList(BaseModel):
-    """Response of GET /api/incidents/priority."""
-
-    ranking_rules: list[str]
-    disclaimer: str
-    count: int
-    incidents: list[PrioritizedIncident]
+class MessageResponse(BaseModel):
+    message: str
 
 
-class AreaPriorityItem(BaseModel):
-    """One reported-location group in the affected-area priority view."""
+class ImpactPredictionRequest(BaseModel):
+    magnitude: float = Field(alias="Magnitude", description="Disaster magnitude used during model training")
+    weather_score: float = Field(alias="WeatherScore", description="Engineered weather severity score")
+    wind_speed: float = Field(alias="WindSpeed", description="Wind speed")
+    population_density: float = Field(alias="PopulationDensity", ge=0, description="Population density")
+    infrastructure_score: float = Field(alias="InfrastructureScore", ge=0, description="Infrastructure score")
 
-    rank: int
-    area: str
-    incident_count: int
-    people_affected_reported: int
-    highest_severity_score: int
-    highest_severity_level: SeverityLevel
-    top_incident_id: int
-    incident_ids: list[int]
-    earliest_reported_at: datetime
-    explanation: str
-
-
-class AreaPriorityList(BaseModel):
-    """Area aggregation of open incidents using reported location labels."""
-
-    ranking_rules: list[str]
-    disclaimer: str
-    count: int
-    areas: list[AreaPriorityItem]
-
-
-class ResourceType(str, Enum):
-    """Allowed kinds of relief resource."""
-
-    AMBULANCE = "ambulance"
-    RESCUE_TEAM = "rescue_team"
-    SHELTER = "shelter"
-    SUPPLY = "supply"
-    OTHER = "other"
-
-
-class AvailabilityStatus(str, Enum):
-    """Current availability of a registered resource."""
-
-    AVAILABLE = "available"
-    LIMITED = "limited"
-    UNAVAILABLE = "unavailable"
-
-
-class ResourceCreate(BaseModel):
-    """What a client must send to POST /api/resources."""
-
-    model_config = ConfigDict(
-        str_strip_whitespace=True,  # trim surrounding spaces; blank strings count as empty
-        extra="forbid",  # reject unknown fields (e.g. a client trying to set "id")
-        json_schema_extra={
-            "examples": [
-                {
-                    "resource_type": "ambulance",
-                    "name": "City Hospital Ambulance Unit A",
-                    "quantity_available": 3,
-                    "location": "Central Depot, Ward 4",
-                    "availability_status": "available",
-                }
-            ]
-        },
-    )
-
-    resource_type: ResourceType
-    name: str = Field(min_length=2, max_length=120)
-    quantity_available: int = Field(ge=0, le=1_000_000)
-    location: str = Field(min_length=2, max_length=200)
-    availability_status: AvailabilityStatus
-    latitude: float | None = Field(default=None, ge=-90, le=90)
-    longitude: float | None = Field(default=None, ge=-180, le=180)
+    model_config = ConfigDict(populate_by_name=True)
 
     @model_validator(mode="after")
-    def coordinates_must_be_paired(self) -> "ResourceCreate":
-        if (self.latitude is None) != (self.longitude is None):
-            raise ValueError("Provide both latitude and longitude, or leave both empty")
+    def numbers_must_be_finite(self):
+        if not all(math.isfinite(value) for value in self.model_dump().values()):
+            raise ValueError("All prediction inputs must be finite numbers")
         return self
 
 
-class Resource(BaseModel):
-    """What the API sends back: the saved resource, including server-set fields."""
-
-    id: int
-    resource_type: ResourceType
-    name: str
-    quantity_available: int
-    location: str
-    availability_status: AvailabilityStatus
-    created_at: datetime
-    latitude: float | None = None
-    longitude: float | None = None
-    simulation_reserved_quantity: int = 0
-    simulation_remaining_quantity: int | None = None
-    deployed_quantity: int = 0
+class ImpactPredictionResponse(BaseModel):
+    predicted_impact_score: float
 
 
-
-class ResourceUpdate(BaseModel):
-    """Partial resource maintenance request. Only supplied fields are changed."""
-
-    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
-
-    resource_type: ResourceType | None = None
-    name: str | None = Field(default=None, min_length=2, max_length=120)
-    quantity_available: int | None = Field(default=None, ge=0, le=1_000_000)
-    location: str | None = Field(default=None, min_length=2, max_length=200)
-    availability_status: AvailabilityStatus | None = None
-    latitude: float | None = Field(default=None, ge=-90, le=90)
-    longitude: float | None = Field(default=None, ge=-180, le=180)
-    note: str | None = Field(default=None, max_length=500)
+class ResourceAllocationRequest(BaseModel):
+    latitude: float = Field(ge=-90, le=90, description="Disaster location latitude")
+    longitude: float = Field(ge=-180, le=180, description="Disaster location longitude")
+    required_resources: dict[str, int] = Field(min_length=1, description="Resource quantities required for the response")
 
     @model_validator(mode="after")
-    def validate_update_fields(self) -> "ResourceUpdate":
-        editable_fields = {
-            "resource_type",
-            "name",
-            "quantity_available",
-            "location",
-            "availability_status",
-            "latitude",
-            "longitude",
-        }
-        supplied = editable_fields.intersection(self.model_fields_set)
-        if not supplied:
-            raise ValueError("Provide at least one resource field to update")
-        for field in supplied - {"latitude", "longitude"}:
-            if getattr(self, field) is None:
-                raise ValueError(f"{field} cannot be null")
-        coordinates_supplied = {"latitude", "longitude"}.intersection(self.model_fields_set)
-        if coordinates_supplied and coordinates_supplied != {"latitude", "longitude"}:
-            raise ValueError("Provide both latitude and longitude, or update neither")
-        if coordinates_supplied and ((self.latitude is None) != (self.longitude is None)):
-            raise ValueError("Provide both coordinates or clear both coordinates")
+    def resources_must_be_valid(self):
+        if any(quantity < 0 for quantity in self.required_resources.values()):
+            raise ValueError("Required resource quantities cannot be negative")
+        if not any(quantity > 0 for quantity in self.required_resources.values()):
+            raise ValueError("At least one required resource quantity must be greater than zero")
         return self
 
-    @field_validator("note")
-    @classmethod
-    def blank_note_as_none(cls, value: str | None) -> str | None:
-        return value or None
 
-
-class ResourceHistoryEntry(BaseModel):
-    id: int
-    resource_id: int
-    action: str
-    changes: dict[str, dict[str, Any]]
-    note: str | None = None
-    created_at: datetime
-
-
-class ResourceHistory(BaseModel):
-    resource_id: int
-    count: int
-    entries: list[ResourceHistoryEntry]
-
-
-class NearbyResource(Resource):
+class WarehouseSupply(BaseModel):
+    warehouse_id: str
+    warehouse_name: str
+    state: str
     distance_km: float
+    quantity: int
 
 
-class NearbyResourceList(BaseModel):
+class ResourceAllocationItem(BaseModel):
+    required: int
+    allocated: int
+    shortage: int
+    supplies: list[WarehouseSupply]
+
+
+class ResourceAllocationResponse(BaseModel):
+    nearest_warehouse_id: str
+    nearest_warehouse_name: str
+    nearest_warehouse_distance_km: float
+    allocation_status: str
+    allocations: dict[str, ResourceAllocationItem]
+    # Manual allocation requests are not tied to a disaster report, so they
+    # cannot have a volunteer assignment. Report-based allocation populates it.
+    volunteer_assignment: "VolunteerAssignmentResponse | None" = None
+
+
+class WarehouseInventoryItem(BaseModel):
+    resource: str
+    available_quantity: int
+
+
+class WarehouseResponse(BaseModel):
+    warehouse_id: str
+    warehouse_name: str
+    state: str
     latitude: float
     longitude: float
-    radius_km: float
-    count: int
-    resources: list[NearbyResource]
-    disclaimer: str
+    inventory: list[WarehouseInventoryItem]
 
 
-class RecommendationStatus(str, Enum):
-    """Review status of a generated resource recommendation.
+class DisasterReportCreate(BaseModel):
+    disaster_type: str = Field(min_length=2, max_length=50, examples=["flood"])
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    magnitude: float = Field(gt=0, le=15, description="Magnitude or intensity reported for the disaster")
+    affected_population: int = Field(gt=0, description="People affected, reported by the user or field team")
 
-    Every new recommendation starts as "pending" until a human operator reviews it.
-    """
-
-    PENDING = "pending"
-    APPROVED = "approved"
-    REJECTED = "rejected"
-
-
-class RecommendedResourceItem(BaseModel):
-    """One matching resource suggested for an incident."""
-
-    resource_id: int
-    resource_name: str
-    resource_type: ResourceType
-    resource_location: str
-    recommended_quantity: int
-    available_quantity: int
-    for_help_needed: list[HelpType]
-    explanation: str
-    distance_km: float | None = None
-    distance_basis: str = "not_available"
-
-
-class UnavailableNeed(BaseModel):
-    """A needed resource type that had no available units."""
-
-    help_needed: list[HelpType]
-    resource_type: ResourceType
-    message: str
-
-
-class InsufficientNeed(BaseModel):
-    """A needed resource type with some available units, but fewer than estimated."""
-
-    help_needed: list[HelpType]
-    resource_type: ResourceType
-    estimated_needed: int
-    available_matched: int
-    shortfall: int
-    message: str
-
-
-class ReservationEntry(BaseModel):
-    """One simulated stock reservation held for an approved recommendation."""
-
-    id: int
-    resource_id: int
-    resource_name: str
-    quantity: int
-    status: Literal["active", "released"]
-    created_at: datetime
-    released_at: datetime | None = None
-    release_reason: str | None = None
-
-
-class StockConflictItem(BaseModel):
-    """A recommended line that no longer has enough unreserved stock."""
-
-    resource_id: int
-    resource_name: str
-    requested_quantity: int
-    available_quantity: int
-    availability_status: str
-
-
-class StockConflictResponse(BaseModel):
-    """409 response model for approving a recommendation whose stock changed."""
-
-    detail: str
-    code: Literal["insufficient_stock"] = "insufficient_stock"
-    recommendation_id: int
-    recommendation_status: Literal["pending"] = "pending"
-    conflicts: list[StockConflictItem]
-
-
-class Recommendation(BaseModel):
-    """Saved resource recommendation returned by the API."""
-
-    id: int
-    incident_id: int
-    status: RecommendationStatus
-    items: list[RecommendedResourceItem]
-    unavailable_needs: list[UnavailableNeed]
-    insufficient_needs: list[InsufficientNeed] = []
-    summary: str
-    disclaimer: str
-    created_at: datetime
-    decision_note: str | None = None
-    decided_at: datetime | None = None
-    reservations: list[ReservationEntry] = []
-
-
-class OperatorDecision(str, Enum):
-    """Allowed operator decisions for POST /api/recommendations/{id}/decision."""
-
-    APPROVED = "approved"
-    REJECTED = "rejected"
-
-
-class DecisionCreate(BaseModel):
-    """Request body for recording an operator decision on a recommendation."""
-
-    model_config = ConfigDict(
-        str_strip_whitespace=True,
-        extra="forbid",
-        json_schema_extra={
-            "examples": [
-                {
-                    "decision": "approved",
-                    "note": "Reviewed by operator; logged for prototype demo.",
-                }
-            ]
-        },
-    )
-
-    decision: OperatorDecision
-    note: str | None = Field(default=None, max_length=300)
-
-    @field_validator("note")
+    @field_validator("disaster_type")
     @classmethod
-    def empty_note_as_none(cls, value: str | None) -> str | None:
-        """Treat a blank note as None so we don't store empty strings."""
-        return value if value else None
+    def normalize_disaster_type(cls, value: str) -> str:
+        """Store a canonical code even when legacy clients send `Flood`."""
+        code = value.strip().lower().replace(" ", "_").replace("-", "_")
+        if code not in SUPPORTED_DISASTER_TYPES:
+            supported = ", ".join(SUPPORTED_DISASTER_TYPES)
+            raise ValueError(f"Unsupported disaster_type. Use one of: {supported}")
+        return code
 
 
-class ActionHistoryEntry(BaseModel):
-    """One recorded operator action linked to an incident and recommendation."""
-
+class DisasterReportResponse(BaseModel):
     id: int
-    incident_id: int
-    recommendation_id: int
-    action: str
-    decision: OperatorDecision
-    note: str | None = None
+    disaster_type: str
+    latitude: float
+    longitude: float
+    magnitude: float
+    affected_population: int
+    temperature: float
+    humidity: float
+    rainfall: float
+    wind_speed: float
+    weather_score: float
+    population_density: float
+    infrastructure_score: float
+    predicted_impact_score: float | None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class DisasterPredictionResponse(BaseModel):
+    report: DisasterReportResponse
+    predicted_impact_score: float
+    estimated_requirements: dict[str, int]
+    volunteer_assignment: "VolunteerAssignmentResponse"
+
+
+class DisasterReportHistoryItem(DisasterReportResponse):
+    current_status: str
+
+
+class DisasterStatusUpdate(BaseModel):
+    status: str = Field(pattern="^(reported|assessed|partially_allocated|allocated|dispatched|completed)$")
+    note: str | None = Field(default=None, max_length=500)
+    estimated_arrival_at: datetime | None = None
+
+
+class LifecycleEventResponse(BaseModel):
+    id: int
+    report_id: int
+    status: str
+    note: str | None
+    estimated_arrival_at: datetime | None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class RoutePlanResponse(BaseModel):
+    warehouse_id: str
+    warehouse_name: str
+    warehouse_state: str
+    distance_km: float
+    duration_minutes: float
+    estimated_arrival_at: datetime
+    route_source: str
+    geometry: dict | None
+    excluded_road_risk_ids: list[int] = []
+    route_safety_status: str = "no_active_risks"
+
+
+class ShelterRecommendationItem(BaseModel):
+    shelter_id: str
+    name: str
+    distance_km: float
+    available_capacity: int
+    allocated_people: int
+
+
+class ShelterRecommendationResponse(BaseModel):
+    affected_population: int
+    allocated_people: int
+    waiting_people: int
+    allocation_status: str
+    shelters: list[ShelterRecommendationItem]
+
+
+class NotificationResponse(BaseModel):
+    id: int
+    report_id: int | None
+    notification_type: str
+    title: str
+    message: str
+    is_read: bool
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ReservationItemResponse(BaseModel):
+    resource: str
+    quantity: int
+    warehouse_id: str
+    warehouse_name: str
+
+
+class ResourceReservationResponse(BaseModel):
+    id: int
+    report_id: int
+    status: str
+    note: str | None
+    created_at: datetime
+    items: list[ReservationItemResponse]
+
+
+class ReservationStatusUpdate(BaseModel):
+    status: str = Field(pattern="^(approved|dispatched|delivered|cancelled|returned)$")
+    note: str | None = Field(default=None, max_length=500)
+
+
+class ResponderTeamCreate(BaseModel):
+    team_number: str = Field(min_length=2, max_length=50)
+    tags: str | None = Field(default=None, max_length=300)
+    skills: str = Field(min_length=2, max_length=500)
+    vehicles: str | None = Field(default=None, max_length=500)
+
+
+class ResponderTeamResponse(BaseModel):
+    id: int
+    team_number: str
+    tags: str | None
+    skills: str
+    vehicles: str | None
+    status: str
+    member_count: int = 0
+    estimated_arrival_at: datetime | None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class TeamAssignmentCreate(BaseModel):
+    team_id: int
+    estimated_arrival_at: datetime | None = None
+    note: str | None = Field(default=None, max_length=500)
+
+
+class TeamAssignmentStatusUpdate(BaseModel):
+    status: str = Field(pattern="^(assigned|en_route|on_site|returning|completed)$")
+    estimated_arrival_at: datetime | None = None
+    note: str | None = Field(default=None, max_length=500)
+
+
+class TeamAssignmentResponse(BaseModel):
+    id: int
+    report_id: int
+    team_id: int
+    team_number: str
+    status: str
+    estimated_arrival_at: datetime | None
+    note: str | None
     created_at: datetime
 
 
-class DecisionResult(BaseModel):
-    """Response returned after recording an operator decision."""
-
-    recommendation: Recommendation
-    history_entry: ActionHistoryEntry
-    message: str
-    stock_reserved: bool = False
-    dispatch_executed: bool = False
-    operator_identity_verified: bool = False
-
-
-class IncidentHistory(BaseModel):
-    """Recommendations and operator action history for a single incident."""
-
-    incident_id: int
-    recommendations: list[Recommendation]
-    action_history: list[ActionHistoryEntry]
+class VehicleTrackingResponse(BaseModel):
+    id: int
+    report_id: int
+    team_id: int
+    team_number: str
+    latitude: float
+    longitude: float
+    progress_percent: int
+    route_status: str
+    reroute_count: int
+    speed_kmph: float
+    estimated_arrival_at: datetime | None
+    route_geometry: dict | None = None
+    updated_at: datetime
 
 
-def utc_now() -> datetime:
-    """Current time in UTC (used for created_at)."""
-    return datetime.now(timezone.utc)
+class VehicleTelemetryUpdate(BaseModel):
+    """GPS/speed sample supplied by a vehicle tracker (or a simulator)."""
+    speed_kmph: float = Field(ge=0, le=240)
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
 
+
+class RoadRiskCreate(BaseModel):
+    team_id: int
+    risk_type: str = Field(pattern="^(blocked_road|flood_zone|damaged_bridge|unsafe_area)$")
+    severity: str = Field(pattern="^(low|medium|high|critical)$")
+    road_name: str | None = Field(default=None, max_length=160)
+    description: str = Field(min_length=3, max_length=1000)
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+
+
+class RoadRiskStatusUpdate(BaseModel):
+    status: str = Field(pattern="^(active|cleared)$")
+
+
+class RoadRiskResponse(BaseModel):
+    id: int
+    report_id: int
+    team_id: int
+    risk_type: str
+    severity: str
+    road_name: str | None
+    description: str
+    latitude: float
+    longitude: float
+    status: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class VolunteerCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    email: EmailStr
+    phone: str = Field(min_length=3, max_length=20)
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    skill: str = Field(min_length=2, max_length=100)
+
+
+class VolunteerResponse(VolunteerCreate):
+    id: int
+    availability: str
+    created_at: datetime
+    model_config = ConfigDict(from_attributes=True)
+
+
+class VolunteerStatusUpdate(BaseModel):
+    availability: str = Field(pattern="^(Available|Busy|Unavailable)$")
+
+
+class AssignedVolunteer(BaseModel):
+    volunteer_id: int
+    name: str
+    skill: str
+    status: str
+
+
+class VolunteerAssignmentResponse(BaseModel):
+    impact_score: float
+    severity: str
+    available_before_assignment: int
+    assigned_count: int
+    assigned_volunteers: list[AssignedVolunteer]
+
+
+class DisasterTypeTrend(BaseModel):
+    disaster_type: str
+    report_count: int
+    average_impact_score: float | None
+    total_affected_population: int
+
+
+class TrendTimelinePoint(BaseModel):
+    period: str
+    report_count: int
+    average_impact_score: float | None
+    total_affected_population: int
+
+
+class DisasterTrendAnalyticsResponse(BaseModel):
+    period_days: int
+    start_date: datetime
+    end_date: datetime
+    total_reports: int
+    predicted_reports: int
+    average_impact_score: float | None
+    total_affected_population: int
+    most_frequent_disaster_type: str | None
+    disaster_type_breakdown: list[DisasterTypeTrend]
+    daily_trend: list[TrendTimelinePoint]
+
+
+class DisasterPriorityQueueItem(BaseModel):
+    rank: int
+    report_id: int
+    disaster_type: str
+    magnitude: float
+    affected_population: int
+    impact_score: float
+    impact_score_source: str
+    severity_score: float
+    severity: str
+    priority_score: float
+    current_status: str
+    created_at: datetime
+
+
+class DisasterPriorityQueueResponse(BaseModel):
+    total_reports: int
+    items: list[DisasterPriorityQueueItem]
+
+
+class KnowledgeEntryCreate(BaseModel):
+    title: str = Field(min_length=3, max_length=160)
+    entry_type: str = Field(pattern="^(best_practice|past_response|lesson_learned)$")
+    content: str = Field(min_length=10, max_length=5000)
+    disaster_type: str | None = Field(default=None, max_length=50)
+    severity: str | None = Field(default=None, pattern="^(Low|Moderate|High)$")
+    tags: list[str] = Field(default_factory=list, max_length=20)
+
+
+class KnowledgeEntryResponse(KnowledgeEntryCreate):
+    id: int
+    tags: list[str]
+    created_at: datetime
+    updated_at: datetime
+
+
+class SimilarDisasterItem(BaseModel):
+    report_id: int
+    disaster_type: str
+    magnitude: float
+    affected_population: int
+    impact_score: float
+    similarity_score: float
+    created_at: datetime
+
+
+class DisasterKnowledgeRecommendation(BaseModel):
+    knowledge_entry: KnowledgeEntryResponse
+    match_reasons: list[str]
+
+
+class DisasterRecommendationsResponse(BaseModel):
+    report_id: int
+    disaster_type: str
+    severity: str
+    impact_score: float
+    recommended_strategy: str
+    recommendation_source: str
+    recommended_strategies: list[DisasterKnowledgeRecommendation]
+    similar_disasters: list[SimilarDisasterItem]
+
+
+class RecommendationFeedbackCreate(BaseModel):
+    rating: int = Field(ge=1, le=5)
+    comment: str | None = Field(default=None, max_length=500)
+
+
+class RecommendationFeedbackResponse(RecommendationFeedbackCreate):
+    id: int
+    report_id: int
+    knowledge_entry_id: int
+    created_at: datetime
+    model_config = ConfigDict(from_attributes=True)

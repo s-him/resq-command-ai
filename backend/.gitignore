@@ -1,23 +1,13 @@
-# Virtual environment
+.env
+test_user_api.db
+.pytest_cache/
+__pycache__/
+models/
+**/__pycache__/
+
+# ============================================================
+# Virtual Environment
+# ============================================================
 .venv/
 venv/
-
-# Python cache & test artifacts
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.coverage
-
-# Local environment files
-.env
-.env.local
-.env.*.local
-!.env.example
-
-# Local SQLite database & journal/backup files (created automatically on startup)
-data/*.db
-data/*.db-journal
-data/*.db-wal
-data/*.db-shm
-*.sqlite
-*.sqlite3
+env/

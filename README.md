@@ -1,789 +1,5828 @@
-# Autonomous Multi-Agent Disaster Relief & Emergency Dispatch Engine (ResQ Command)
+<<<<<<< HEAD
+# AI-Based-Disaster-Response-Management-System-for-Resource-Allocation-and-Relief-Coordina_Jun_2026
+# AI-Based-Disaster-Response-Management-System-for-Resource-Allocation-and-Relief-Coordina_Jun_2026
+# AI-Based Disaster Response Management System
 
-> **ACADEMIC PROTOTYPE | EXTERNAL ALERTS REQUIRE HUMAN REVIEW | DEMO DATA IS SIMULATED | AUTO ASSIGNMENTS ARE VIRTUAL | NOT FOR REAL EMERGENCY DISPATCH**
->
-> - This is a **college mini-project demonstration**, not a real emergency response service.
-> - It imports read-only public alerts from **GDACS** (multi-hazard) and **USGS** (earthquakes). It does **not** connect to emergency services or live dispatch systems.
-> - It does **not** predict disasters.
-> - Severity scores and resource matches are **unvalidated rule-based prototype estimates**.
-> - Imported external alerts require operator review before promotion. **MANUAL** dispatch mode waits for operator decisions; **AUTO** may create virtual database assignments under the configured severity threshold. Neither mode contacts responders, moves vehicles, or deducts physical inventory.
+## Overview
+This project is an AI-powered disaster response management system that predicts resource requirements during natural disasters and compares them with available inventory to identify shortages.
+
+## Features
+- Disaster simulation
+- Resource prediction using Decision Tree and XGBoost
+- Inventory management
+- Shortage detection
+- Resource allocation recommendations
+
+## Tech Stack
+- Python
+- Pandas
+- Scikit-learn
+- XGBoost
+- Joblib
+
+## Project Structure
+preprocessing/
+models/
+datasets/
+README.md
+
+## Workflow
+1. Collect disaster and infrastructure data.
+2. Perform preprocessing and feature engineering.
+3. Train machine learning models.
+4. Simulate a disaster event.
+5. Predict required resources.
+6. Compare predictions with inventory.
+7. Generate shortage recommendations.
+
+## Machine Learning Models
+- Decision Tree Regressor
+- XGBoost Regressor
+
+## Sample Output
+(Add screenshots of your prediction results here.)
+
+## Future Improvements
+- Real-time disaster data integration
+- GIS visualization
+- Live inventory updates
+- Web dashboard
+=======
+# AI-Based Disaster Response Management System for Resource Allocation and Relief Coordination
+
+![Python](https://img.shields.io/badge/Python-3.10-blue)
+![Machine Learning](https://img.shields.io/badge/Machine-Learning-green)
+![GeoPandas](https://img.shields.io/badge/GeoPandas-GIS-success)
+![OpenStreetMap](https://img.shields.io/badge/OpenStreetMap-Infrastructure-orange)
+![WorldPop](https://img.shields.io/badge/WorldPop-Population-purple)
+![USGS](https://img.shields.io/badge/USGS-Earthquake-red)
+![GDACS](https://img.shields.io/badge/GDACS-MultiHazard-yellow)
+![OpenMeteo](https://img.shields.io/badge/OpenMeteo-Weather-blueviolet)
 
 ---
 
-## Project Overview & Repository Structure
+# Project Overview
 
-This repository contains a full-stack academic decision-support prototype:
+Natural disasters such as earthquakes, floods, cyclones, droughts, and wildfires cause significant damage to human life, infrastructure, and the economy. During such events, emergency response agencies often face two major challenges:
 
-- **`backend/`** — Python **FastAPI** REST API + **SQLite** database (`sqlite3`) with explainable rule-based severity scoring, multi-factor open-incident prioritisation, a resource inventory register, resource recommendation matching, human operator decision logging, GDACS/USGS alert ingestion with deduplication and human review, a five-specialist explainable assessment pipeline, proximity-aware resource matching, a combined incident/resource map, an Alert Intelligence operator page, manual and automatic virtual-dispatch workflows with an audit ledger, a Server-Sent Events update stream, and repeatable SIMULATED demo scenarios, versioned database migrations (001–015), and a `pytest` test suite.
-- **`frontend/`** — **React 19** + **Vite 6** + **Leaflet** operational intelligence dashboard (**ResQ Command**) connected to the FastAPI backend.
+- Estimating the expected severity and impact of a disaster in real time.
+- Allocating limited rescue and relief resources efficiently.
+
+Traditional disaster response systems rely heavily on manual assessment, delayed reports, and fragmented information from multiple agencies. This often results in delayed decision-making, inefficient resource utilization, and increased human and economic losses.
+
+This project addresses these challenges by developing an **AI-Based Disaster Response Management System** that integrates multiple real-world geospatial datasets, weather information, population exposure, and infrastructure availability into a unified machine learning pipeline capable of estimating disaster impact and supporting future intelligent resource allocation.
+
+Unlike traditional machine learning projects that rely on a single dataset, this project constructs its own disaster intelligence dataset by integrating multiple heterogeneous data sources through a carefully designed data engineering pipeline.
+
+The final objective is to build a scalable disaster intelligence framework that can assist disaster management authorities by providing reliable impact predictions and, in future phases, optimize the allocation of emergency resources.
+
+---
+
+# Problem Statement
+
+Effective disaster response depends on accurate situational awareness immediately after a disaster occurs. However, disaster information is typically distributed across multiple independent sources:
+
+- Earthquake information from geological agencies
+- Multi-hazard disaster alerts
+- Population distribution
+- Historical weather conditions
+- Nearby critical infrastructure
+
+Since these datasets exist independently, it becomes difficult to estimate the actual impact of a disaster using only one source.
+
+# Project Objectives
+
+The primary objectives of this project are:
+
+- Collect historical disaster events from multiple reliable sources.
+- Integrate heterogeneous disaster datasets into a unified schema.
+- Estimate population exposure around disaster locations.
+- Retrieve historical weather conditions during each disaster event.
+- Extract nearby critical infrastructure using OpenStreetMap.
+- Engineer meaningful spatial and environmental features.
+- Build a regression model capable of predicting disaster impact.
+- Generate a high-quality machine learning dataset for disaster intelligence.
+- Establish a foundation for future AI-driven resource allocation and relief coordination.
+
+---
+
+# Key Contributions
+
+This project introduces several important contributions beyond a standard machine learning workflow.
+
+### Multi-Source Disaster Data Integration
+
+The project integrates multiple independent real-world datasets including:
+
+- USGS Earthquake Catalog
+- GDACS Multi-Hazard Disaster Feed
+- OpenMeteo Historical Weather API
+- WorldPop Population Dataset
+- OpenStreetMap Infrastructure Data
+
+into a single machine learning dataset.
+
+---
+
+### Geospatial Feature Engineering
+
+Unlike conventional tabular machine learning projects, this system performs extensive geospatial processing including:
+
+- Geographic coordinate transformations
+- Spatial joins
+- Population raster analysis
+- Infrastructure proximity analysis
+- Nearest-neighbor spatial search
+- Geographic feature extraction
+
+---
+
+### Offline Infrastructure Extraction Pipeline
+
+Instead of querying the OpenStreetMap Overpass API individually for every disaster event (which is slow and unreliable for thousands of requests), this project implements an offline infrastructure extraction pipeline that:
+
+- Downloads regional OpenStreetMap extracts.
+- Extracts hospitals, clinics, schools, and fire stations locally.
+- Stores infrastructure in an optimized Parquet dataset.
+- Uses KD-Tree spatial indexing for efficient nearest-neighbor queries.
+
+This significantly reduces execution time while improving reliability and scalability.
+
+---
+
+### Machine Learning-Based Disaster Impact Prediction
+
+The project develops a regression model capable of estimating disaster impact using:
+
+- Disaster characteristics
+- Population exposure
+- Historical weather conditions
+- Infrastructure availability
+
+The predicted impact score forms the basis for future intelligent disaster response planning.
+
+---
+
+# Project Scope
+
+The current implementation focuses on the **Impact Prediction** stage of the disaster management lifecycle.
+
+The completed components include:
+
+- Disaster data acquisition
+- Multi-source dataset integration
+- Population analysis
+- Weather retrieval
+- Infrastructure extraction
+- Feature engineering
+- Regression model development
+- Impact prediction
+
+The following modules are planned for future development:
+
+- Resource demand estimation
+- Relief material allocation
+- Medical team deployment
+- Shelter recommendation
+- Route optimization
+- Real-time disaster monitoring dashboard
+
+---
+
+# High-Level System Architecture
+
+The complete project architecture is illustrated below.
 
 ```text
-.
-├── backend/
-│   ├── app/
-│   │   ├── alert_sources.py           # GDACS + USGS feed parsing and normalization
-│   │   ├── alert_repository.py        # External-alert persistence, deduplication and review
-│   │   ├── alert_service.py           # Feed synchronization orchestration
-│   │   ├── alert_schemas.py           # External-alert API contracts
-│   │   ├── geo.py                     # Haversine straight-line distance helper
-│   │   ├── response_plan_schemas.py   # Human-gated simulation plan contracts
-│   │   ├── response_plan_repository.py # Simulation reservations and audit log
-│   │   ├── alert_promotion_service.py  # Atomic reviewed-alert to incident promotion
-│   │   ├── agents/                    # Evidence, hazard, recency, location and review agents
-│   │   ├── assessment_orchestrator.py # Runs agents and combines their findings
-│   │   ├── assessment_repository.py   # Persists immutable assessment snapshots
-│   │   ├── assessment_schemas.py      # Assessment API contracts
-│   │   ├── main.py                  # FastAPI entry point, lifespan DB init, and CORS config
-│   │   ├── config.py                # Project-relative SQLite path (RELIEF_DATABASE_PATH override)
-│   │   ├── database.py              # SQLite connection helper (PRAGMA foreign_keys = ON)
-│   │   ├── migrations.py            # Versioned SQLite migrations (001-015)
-│   │   ├── schemas.py               # Pydantic request/response schemas and validation rules
-│   │   ├── severity.py              # Explainable 0–100 rule-based severity scoring
-│   │   ├── prioritization.py        # Open-incident priority ranking & tie-breaker explanations
-│   │   ├── recommendations.py       # Rule-based resource matching & shortfall reporting
-│   │   ├── incident_repository.py   # Parameterized SQLite queries for incidents
-│   │   ├── incident_lifecycle_repository.py # Status transitions and operator timeline
-│   │   ├── resource_repository.py   # Parameterized SQLite queries for resources
-│   │   ├── recommendation_repository.py # Transactional queries for recommendations & action_history
-│   │   ├── errors.py                # Structured 422 validation error formatter
-│   │   └── routers/                 # /health, /api/alerts, /api/incidents, /api/resources, /api/recommendations, /api/response-plans
-│   ├── data/                        # relief.db is created here automatically on first startup
-│   ├── examples/                    # Sample JSON request payloads for curl/PowerShell demos
-│   ├── scripts/export_postman.py    # Generate docs/postman_collection.json from app.openapi()
-│   ├── scripts/llm_smoke_test.py    # Optional configured-provider smoke test
-│   ├── tests/                       # Backend pytest suite (320 tests at this revision; temporary SQLite DBs)
-│   ├── requirements.txt             # Python dependencies
-│   └── README.md                    # Detailed backend API & database schema reference
-├── scripts/
-│   ├── verify_all.sh               # Linux release verification gate
-│   └── verify_all.ps1              # Windows PowerShell release verification gate
-├── CHANGELOG.md                    # Versioned release history
-├── frontend/
-│   ├── src/
-│   │   ├── config.js                # Central API_BASE_URL configuration (VITE_API_BASE_URL)
-│   │   ├── services/                # Central fetch() client and domain API service modules
-│   │   ├── context/                 # Shared backend state (DataContext) and operation toasts
-│   │   ├── components/              # Layout shell, common UI primitives, map, and forms
-│   │   └── pages/                   # Dashboard, Alerts, Incidents, IncidentDetails, Resources, Recommendations, Dispatch Simulation, ActivityHistory
-│   ├── .env.example                 # Safe local environment template
-│   ├── package.json                 # Frontend packages and scripts
-│   ├── package-lock.json            # Lockfile for reproducible npm installs
-│   └── README.md                    # Frontend architecture reference
-├── .gitignore
-├── run.sh                           # Linux / macOS one-click launcher
-├── run.bat                          # Windows one-click launcher
-└── README.md                        # This file
+                           ┌────────────────────┐
+                           │   USGS API         │
+                           │ Earthquake Events  │
+                           └─────────┬──────────┘
+                                     │
+                                     ▼
+
+                           earthquake_data.csv
+
+                                     ▲
+                                     │
+
+                           ┌─────────┴──────────┐
+                           │    GDACS API       │
+                           │ Multi-Hazard Feed  │
+                           └─────────┬──────────┘
+                                     │
+                                     ▼
+
+                              gdacs_data.csv
+
+                                     │
+                                     ▼
+
+                    Data_Preprocessing.ipynb
+
+                                     │
+                                     ▼
+
+                      combined_disasters.csv
+
+                                     │
+          ┌──────────────────────────┼──────────────────────────┐
+          │                          │                          │
+          ▼                          ▼                          ▼
+
+ WorldPop Population          OpenMeteo API          OSM Infrastructure
+       Analysis             Historical Weather        Offline Extraction
+
+          │                          │                          │
+          ▼                          ▼                          ▼
+
+Population Features       Weather Features      Infrastructure Features
+
+          └──────────────────────────┼──────────────────────────┘
+                                     │
+                                     ▼
+
+                 Merge_Infrastructure.ipynb
+
+                                     │
+                                     ▼
+
+          final_disaster_dataset_with_infrastructure.csv
+
+                                     │
+                                     ▼
+
+                Feature_Engineering.ipynb
+
+                                     │
+                                     ▼
+
+        final_disaster_dataset_engineered.csv
+
+                                     │
+                                     ▼
+
+      ImpactScore_Regression_Model.ipynb
+
+                                     │
+                                     ▼
+
+               Trained ML Model (.pkl)
+
+                                     │
+                                     ▼
+
+          Future Resource Allocation System
 ```
 
 ---
 
-## Postman API collection
+# Complete Project Workflow
 
-docs/postman_collection.json is a Postman v2.1 collection generated from the current FastAPI OpenAPI schema. It includes request bodies from backend/examples/ and uses a collection variable baseUrl defaulting to http://127.0.0.1:8000. Regenerate it from the repository root with backend/.venv/bin/python backend/scripts/export_postman.py (or run python scripts/export_postman.py from backend/).
+The project follows a sequential data engineering and machine learning pipeline.
 
-## Project documents
+```text
+Step 1
+│
+├── Collect Earthquake Events (USGS)
 
-- [Requirement traceability (FR/NFR mapping)](docs/TRACEABILITY.md)
-- [Viva notes and architecture mapping](docs/VIVA_NOTES.md)
-- [Gemini configuration notes](backend/app/llm/README.md)
-- [Changelog](CHANGELOG.md)
-- [Test report](docs/TEST_REPORT.md)
-- [Postman API collection](docs/postman_collection.json) — import into Postman; generated from FastAPI OpenAPI.
-- [Usability review protocol](docs/usability/USABILITY_REVIEW_SCRIPT.md) and [blank results template](docs/usability/USABILITY_RESULTS_TEMPLATE.md)
-- [Final report draft](docs/FINAL_REPORT.md)
+Step 2
+│
+├── Collect Multi-Hazard Events (GDACS)
 
-## Prerequisites
+Step 3
+│
+├── Merge Disaster Records
 
-1. **Python 3.10 or newer** (tested with Python 3.10–3.14)
-   - Verify with `python3 --version` on Linux/macOS or `python --version` on Windows
-   - Note: SQLite support is built into Python's standard library (`sqlite3`), so no separate database server installation is required.
-2. **Node.js 18.18+ or 20+ LTS** (includes `npm`)
-   - Verify with `node --version` and `npm --version`
-3. **Git** (to clone the repository)
+Step 4
+│
+├── Estimate Population Exposure (WorldPop)
 
----
+Step 5
+│
+├── Retrieve Historical Weather (OpenMeteo)
 
-## Quick Start (Linux / macOS)
+Step 6
+│
+├── Extract Infrastructure from OpenStreetMap
 
-Open a terminal and run:
+Step 7
+│
+├── Query Nearest Infrastructure using KD-Tree
 
-```bash
-git clone https://github.com/s-him/resq-command-ai.git
-cd resq-command-ai
-chmod +x run.sh
-./run.sh
-```
+Step 8
+│
+├── Merge Infrastructure Features
 
-The launcher creates `backend/.venv` when needed, installs the backend and frontend dependencies, and starts both local development servers. Open **http://localhost:5173** for the dashboard or **http://127.0.0.1:8000/docs** for the API. Press **Ctrl+C** in the launcher terminal to stop both servers.
+Step 9
+│
+├── Feature Engineering
 
-## Quick Start (Windows 10 / 11)
+Step 10
+│
+├── Train Impact Score Regression Model
 
-Install **Python 3.10+** and **Node.js 18.18+ or 20+ LTS** first. During Python setup, enable **Add Python to PATH**. Node.js should include npm.
+Step 11
+│
+└── Predict Disaster Impact
 
-Clone the repository in PowerShell:
+Future
 
-```powershell
-git clone https://github.com/s-him/resq-command-ai.git
-cd resq-command-ai
-```
+Resource Allocation
 
-Then either double-click **`run.bat`** in File Explorer or launch it from PowerShell:
+↓
 
-```powershell
-.\run.bat
-```
+Relief Coordination
 
-The launcher creates the backend virtual environment when needed, installs Python packages and frontend packages from the lockfile, and starts the API and dashboard in two separate command windows. The first setup needs an internet connection to download dependencies. It opens the dashboard automatically when Vite is ready.
+↓
 
-- Dashboard: **http://127.0.0.1:5173**
-- API docs: **http://127.0.0.1:8000/docs**
+Route Optimization
 
-Keep both **ResQ Command Backend** and **ResQ Command Frontend** windows open while using the app. Close both windows to stop the servers. Make sure ports **8000** and **5173** are not already occupied.
+↓
 
-### Manual setup — Terminal 1 (Backend)
-
-Prefer starting each service yourself? Use these optional manual steps.
-
-From the repository root folder:
-
-```powershell
-# 1. Enter the backend directory
-cd backend
-
-# 2. Create an isolated Python virtual environment (.venv)
-python -m venv .venv
-
-# 3. Activate the virtual environment
-.\.venv\Scripts\Activate.ps1
-
-# 4. Install Python dependencies
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-
-# 5. Start the FastAPI server on http://127.0.0.1:8000
-uvicorn app.main:app --reload
-```
-
-> **Note on SQLite initialization:** You do **not** need an existing database file. On first startup, `uvicorn` automatically creates `backend/data/relief.db` and runs versioned migrations 001–015 to initialize all tables (`incidents`, `resources`, `recommendations`, `recommendation_items`, `action_history`, `external_alerts`, `alert_sync_runs`, `alert_assessments`, `response_plans`, `response_plan_items`, `response_plan_actions`, `resource_change_history`, `incident_updates`, `incident_agent_runs`, and `schema_migrations`). Migration 008 adds an optional link from a reviewed external alert to the incident created from it. Migration 009 adds resource registration and inventory-change audit history. Migration 010 adds timestamped incident status and operator-note history. Migration 011 adds immutable incident-agent traces. Migration 012 adds optional event time, hazard measurement and provider alert fields. Migration 015 adds incidents.vulnerable_groups, an optional JSON list of children, elderly, hospital, school, pregnant_women, and disabled; existing rows receive an empty list. Existing incident data is preserved and old rows are rescored at startup under demo-rules-v4.
-
----
-
-### Manual setup — Terminal 2 (Frontend)
-
-Open a **second** Windows PowerShell window at the repository root folder:
-
-```powershell
-# 1. Enter the frontend directory
-cd frontend
-
-# 2. Install frontend dependencies reproducibly from package-lock.json
-npm ci
-# (Or run `npm install` if you prefer)
-
-# 3. Optional: create a local .env file from .env.example
-Copy-Item .env.example .env
-
-# 4. Start the Vite development server on http://localhost:5173
-npm run dev
+Decision Support Dashboard
 ```
 
 ---
 
-## Local Application & API URLs
+# Repository Structure
 
-Once both terminals are running:
-
-| Service | Local URL | Purpose |
-|---|---|---|
-| **Frontend Dashboard (ResQ Command)** | http://localhost:5173 | Main operator interface |
-| **Backend Root** | http://127.0.0.1:8000 | API landing JSON |
-| **Backend Health Check** | http://127.0.0.1:8000/health | Reports API & SQLite connection status |
-| **Interactive API Docs (Swagger UI)** | http://127.0.0.1:8000/docs | Test all backend endpoints in the browser |
-
----
-
-## Configuration & Environment Variables
-
-### Frontend (`frontend/.env`)
-The frontend reads `VITE_API_BASE_URL` from `frontend/src/config.js` and defaults to `http://127.0.0.1:8000` if no `.env` file is present. To customize it:
-
-```powershell
-cd frontend
-Copy-Item .env.example .env
-```
-
-Contents of `frontend/.env.example`:
-```ini
-VITE_API_BASE_URL=http://127.0.0.1:8000
-```
-
-### Backend SQLite Path (`backend/app/config.py`)
-By default, SQLite stores data at the project-relative path `backend/data/relief.db`.
-If you want to run the backend against a temporary or custom database file without touching `backend/data/relief.db`, set `RELIEF_DATABASE_PATH` in PowerShell before starting `uvicorn`:
-
-```powershell
-$env:RELIEF_DATABASE_PATH = "C:\Temp\demo_relief.db"
-uvicorn app.main:app --reload
-```
-
----
-
-## Gemini API configuration
-
-Open **AI Settings** in the sidebar to enter a Gemini API key and model. The page makes a small live request to verify the key before activating Gemini for subsequent agent runs. The credential is held in backend process memory only; it is never returned to the browser, written to a file/database, or stored in localStorage. Re-enter it after restarting the backend. This app has no login/roles, so use the settings page only from a trusted local browser and do not expose the service to an untrusted network.
-
-The Gemini adapter reuses the existing `httpx` client and the official OpenAI-compatible Gemini chat endpoint; no extra Python or JavaScript dependency is added. The model defaults to `gemini-3.8-flash` and can be changed in the page.
-
-## Viva and implementation mapping
-
-See [docs/VIVA_NOTES.md](docs/VIVA_NOTES.md) for sentence-by-sentence mapping of the
-project statement to code, API endpoints, test evidence and screenshots, plus the
-architecture summary, honest limitations and likely viva questions. The matching
-implementation matrix is also in [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
-
-Current release version: **0.13.0** (shown in the sidebar and `GET /api/system/status`). The backend suite has **320 passing tests** in the 4 December 2026 release verification.
-See [CHANGELOG.md](CHANGELOG.md) for this release’s changes.
-
-## Running Automated Checks & Production Build
-
-For the full release gate, run the one-command verifier from the repository root:
-
-~~~bash
-./scripts/verify_all.sh
-~~~
-
-On Windows PowerShell:
-
-~~~powershell
-.\scripts\verify_all.ps1
-~~~
-
-The verifier creates or reuses `backend/.venv`, installs the pinned project
-requirements, runs pytest and the frontend production build, then executes an
-in-process API flow against disposable SQLite files: incident creation, competing
-recommendations, successful approval, stale-stock HTTP 409, AUTO cyclone simulation
-with the explicit safety gate, and `/api/system/status`. Finally it regenerates
-`docs/postman_collection.json` and fails if the generated file differs from the
-committed collection. The acceptance flow disables live feed sync and LLM calls; it
-uses no credentials and does not touch the normal application database.
-
-### Backend Test Suite (`pytest`)
-Each test in `backend/tests/` uses its own temporary SQLite file (`tmp_path`), so running `pytest` never modifies `backend/data/relief.db`:
-
-```powershell
-cd backend
-.\.venv\Scripts\Activate.ps1
-pytest
-```
-
-### Frontend Production Build (`vite build`)
-To verify that all React components and assets bundle cleanly for production:
-
-```powershell
-cd frontend
-npm run build
+```text
+AI-Based Disaster Response Management System/
+│
+├── api/
+│
+├── datasets/
+│   ├── earthquake_data.csv
+│   ├── gdacs_data.csv
+│   ├── combined_disasters.csv
+│   ├── weather_useful_events.csv
+│   ├── useful_disaster_events.csv
+│   ├── final_disaster_dataset.csv
+│   ├── final_disaster_dataset_with_infrastructure.csv
+│   ├── final_disaster_dataset_engineered.csv
+│   ├── event_infrastructure_summary.csv
+│   ├── india_infrastructure.parquet
+│   ├── population_data.tif
+│   ├── population_clean.npy
+│   ├── osm_regions/
+│   ├── shapefiles/
+│   └── osm_checkpoints/
+│
+├── notebooks/
+│   ├── USGS_API.ipynb
+│   ├── GDACS_API.ipynb
+│   ├── OpenMeteo_API.ipynb
+│   ├── WorldPop_API.ipynb
+│   ├── Data_Preprocessing.ipynb
+│   ├── Extract_Infrastructure.ipynb
+│   ├── Query_Infrastructure.ipynb
+│   ├── Merge_Infrastructure.ipynb
+│   ├── Feature_Engineering.ipynb
+│   ├── ImpactScore_Regression_Model.ipynb
+│
+│
+├── README.md
+│
+└── requirements.txt
 ```
 
 ---
 
-## Troubleshooting Common Setup Issues on Windows
+# Technology Stack
 
-1. **PowerShell blocks `.\.venv\Scripts\Activate.ps1` ("running scripts is disabled on this system"):**
-   Run this command once in PowerShell to allow local scripts for your Windows user account, then re-run `.\.venv\Scripts\Activate.ps1`:
-   ```powershell
-   Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
-   ```
-2. **`ModuleNotFoundError: No module named 'app'` when starting `uvicorn`:**
-   Make sure your terminal working directory is `backend/` (not the repository root) before running `uvicorn app.main:app --reload`, and confirm your virtual environment (`(.venv)`) is activated.
-3. **Frontend topbar shows `Connection unavailable`:**
-   - Check that **Terminal 1** (`uvicorn app.main:app --reload`) is running on `http://127.0.0.1:8000`.
-   - Open http://127.0.0.1:8000/health in your browser to confirm it returns `{"status":"ok", ...}`.
-   - If you changed the backend port, update `VITE_API_BASE_URL` in `frontend/.env` and restart `npm run dev`.
-4. **CORS errors in the browser console:**
-   `backend/app/main.py` allows `http://localhost:5173` and `http://127.0.0.1:5173`. Always open the frontend on port `5173` (Vite's configured port in `frontend/vite.config.js`). If port `5173` is already in use by another process, stop the old process so Vite binds to `5173`.
+## Programming Language
+
+- Python 3.10
 
 ---
 
-## Multi-agent alert assessment (Stage 2)
+## Data Processing
 
-An imported external alert can be assessed with five explainable specialist agents:
+- Pandas
+- NumPy
 
-1. Evidence quality — checks which source fields are present. This is completeness, not truth or probability.
-2. Hazard signal — preserves GDACS alert levels and USGS magnitude/depth without inventing a universal severity scale.
-3. Event recency — checks the age and plausibility of the provider event timestamp.
-4. Location evidence — records coordinate availability and explicitly leaves population exposure unknown.
-5. Review coordinator — assigns a conservative human-review queue label and explains why.
+---
 
-Run an assessment:
+## Geospatial Analysis
 
-```bash
-curl -X POST http://127.0.0.1:8000/api/alerts/1/assessments
+- GeoPandas
+- Shapely
+- Rasterio
+- SciPy KD-Tree
+
+---
+
+## Machine Learning
+
+- Scikit-Learn
+- XGBoost
+- Joblib
+
+---
+
+## External Data Sources
+
+- USGS Earthquake API
+- GDACS Disaster Feed
+- OpenMeteo Historical Weather API
+- WorldPop Population Dataset
+- OpenStreetMap (Geofabrik Extracts)
+
+---
+
+## Storage Formats
+
+- CSV
+- Parquet
+- GeoPackage
+- NumPy Arrays
+- GeoTIFF
+- Pickle Models
+
+---
+
+# End-to-End Data Flow
+
+```text
+External APIs
+        │
+        ▼
+
+Raw Disaster Data
+
+        │
+        ▼
+
+Preprocessing
+
+        │
+        ▼
+
+Population Analysis
+
+        │
+        ▼
+
+Weather Retrieval
+
+        │
+        ▼
+
+Infrastructure Extraction
+
+        │
+        ▼
+
+Infrastructure Query
+
+        │
+        ▼
+
+Dataset Merging
+
+        │
+        ▼
+
+Feature Engineering
+
+        │
+        ▼
+
+Regression Model
+
+        │
+        ▼
+
+Impact Prediction
+
+        │
+        ▼
+
+Future Resource Allocation
 ```
 
-Read assessment history:
+---
+# 2. Data Collection Pipeline
 
-```bash
-curl http://127.0.0.1:8000/api/alerts/1/assessments
+The first stage of the project focuses on collecting historical disaster events from multiple authoritative sources. Instead of relying on a single dataset, the system constructs a unified disaster database by integrating earthquake records from the United States Geological Survey (USGS) with multi-hazard disaster alerts from the Global Disaster Alert and Coordination System (GDACS).
+
+These two datasets serve as the foundation for all subsequent preprocessing, population analysis, weather integration, infrastructure extraction, feature engineering, and machine learning tasks.
+
+The overall workflow of the data collection stage is illustrated below.
+
+```text
+                 USGS Earthquake API
+                         │
+                         ▼
+              earthquake_data.csv
+                         │
+                         │
+                         │
+GDACS Disaster Feed ─────┘
+        │
+        ▼
+   gdacs_data.csv
+        │
+        ▼
+ Data_Preprocessing.ipynb
 ```
 
-Read one saved assessment:
+---
 
-```bash
-curl http://127.0.0.1:8000/api/alerts/assessments/1
+# 2.1 USGS_API.ipynb
+
+## Objective
+
+The purpose of this notebook is to collect historical earthquake events affecting the Indian region from the United States Geological Survey (USGS).
+
+The collected earthquake records provide the primary historical disaster data required for model training. Each earthquake event contains geographical coordinates, magnitude, depth, and occurrence time, which are later combined with environmental and demographic information.
+
+---
+
+## Data Source
+
+**Provider**
+
+United States Geological Survey (USGS)
+
+**API**
+
+https://earthquake.usgs.gov/fdsnws/event/1/query
+
+**Response Format**
+
+GeoJSON
+
+---
+
+## Input Parameters
+
+The notebook sends requests to the USGS API using the following parameters.
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| Start Date | 2000-01-01 | Beginning of historical earthquake records |
+| End Date | 2026-12-31 | End date for data collection |
+| Minimum Magnitude | 3.5 | Filters out low-magnitude earthquakes |
+| Latitude Range | 6° to 38° | Approximate Indian geographical extent |
+| Longitude Range | 68° to 98° | Approximate Indian geographical extent |
+| Output Format | GeoJSON | Structured JSON response |
+
+---
+
+## Input
+
+```text
+USGS Earthquake API
 ```
 
-Each run is saved as an immutable snapshot in `alert_assessments`. The pipeline is currently deterministic and rule-based; it is not a trained ML model or an LLM. It does not create an incident, estimate exposed population, contact responders, allocate supplies, or dispatch teams.
-
-Migration `005` adds the assessment snapshot table and links it to the original external alert.
+No local dataset is required.
 
 ---
 
-## Geographic resource planning (Stage 3)
+## Operations Performed
 
-Resources can now be registered with optional latitude/longitude. The dashboard map plots both incident coordinates and registered resource depot coordinates. The recommendation engine uses Haversine straight-line distance to rank geocoded resources nearest-first when an incident also has coordinates; resources without coordinates remain as fallbacks. If the incident has no coordinates, the earlier stock-first behavior is retained.
+The notebook performs the following sequence of operations.
 
-The nearby resource API is `GET /api/resources/nearby?latitude=28.6139&longitude=77.2090&radius_km=25`. It returns only available resources with positive stock, registered coordinates, and a calculated straight-line distance within the requested radius.
+### Step 1
 
-Straight-line distance is not road distance or travel time. This stage does not model flood/cyclone/earthquake impact boundaries, estimate affected population, or claim that registered resources are verified or deployable.
+Send an HTTP request to the USGS Earthquake API using the configured search parameters.
 
-### Demonstration allocation assumptions
+↓
 
-The rule-based matcher uses separate illustrative ratios: one rescue-team unit per 200 reported people, one ambulance per 100, one shelter/supply unit per person, and one other resource unit per 25 people. These are unvalidated academic demo assumptions, not real staffing standards or emergency-response guidance. The cyclone/flood/earthquake demo pools are sized to show partial shortages; existing demo pools are reconciled on repeat runs while preserving active virtual assignments.
+### Step 2
+
+Receive earthquake records in GeoJSON format.
+
+↓
+
+### Step 3
+
+Parse the JSON response.
+
+↓
+
+### Step 4
+
+Extract the following attributes for every earthquake event.
+
+- Magnitude
+- Latitude
+- Longitude
+- Depth
+- Event Time
+- Event Identifier
+
+↓
+
+### Step 5
+
+Convert timestamps into Python datetime format.
+
+↓
+
+### Step 6
+
+Convert the extracted information into a structured Pandas DataFrame.
+
+↓
+
+### Step 7
+
+Assign a unique project-level `SourceEventID` for every earthquake event.
+
+↓
+
+### Step 8
+
+Perform basic data cleaning.
+
+Operations include:
+
+- Removing duplicate events
+- Standardizing column names
+- Resetting DataFrame index
+- Converting numeric columns to appropriate data types
+
+↓
+
+### Step 9
+
+Export the processed earthquake dataset.
 
 ---
 
-## Human-gated response plan simulation (Stage 4)
+## Output Dataset
 
-A response plan can be created only from a resource recommendation that has already been approved by an operator. Creating a plan leaves it pending. A second operator must explicitly approve the plan to move it to `simulated`, which records reservations in a separate simulation ledger. A plan can also be rejected. Completing a simulated plan releases its simulation-only reservations.
-
-**This is not a real dispatch system.** No emergency service is contacted, no team or vehicle is sent, and the physical `resources.quantity_available` value is never modified. The operator approval is a prototype UI gate; there is no authentication or role-based authorization yet. Active simulated reservations reduce the `simulation_remaining_quantity` shown in inventory and used by subsequent recommendations, preventing overlapping simulations from overbooking the same registered stock.
-
-| Method | URL | Purpose |
-|---|---|---|
-| POST | `/api/incidents/{incident_id}/response-plans` | Create a pending plan from an approved recommendation |
-| GET | `/api/response-plans` | List plans (optional `?status=pending`) |
-| GET | `/api/response-plans/{plan_id}` | Inspect a plan and its audit history |
-| POST | `/api/response-plans/{plan_id}/decision` | Approve into simulation or reject |
-| POST | `/api/response-plans/{plan_id}/complete` | Complete a simulation and release reservations |
-
-The frontend exposes this workflow under **Dispatch Simulation**. Each plan records its resource assignments, operator decisions, notes and timestamps.
-
-Before an operator can approve a pending recommendation, the API rechecks every item inside the same BEGIN IMMEDIATE transaction. It subtracts active simulated response-plan reservations, deployed AUTO assignments and other approved recommendation holds. If current stock cannot cover an item, the API returns HTTP 409 with the resource name and available quantity; the recommendation remains pending. Rejection does not require available stock. Approval earmarks capacity without changing physical quantities; approving the response plan turns the earmark into a virtual reservation.
-
----
-
-## Alert Intelligence dashboard (Stage 5)
-
-The React application now includes an Alert Intelligence page at `#/alerts`. Operators can synchronize the configured GDACS and USGS feeds, filter imported alerts by provider/hazard/provider alert level/review state, open the original source report, record a reviewed/dismissed decision, and run the five-specialist assessment pipeline on an individual alert.
-
-The alert list and source status refresh from the local API every 60 seconds. Separately, the backend runs scheduled provider sync loops by default: GDACS every 6 minutes and USGS every 1 minute. Operators can also trigger an immediate sync with **Sync Public Feeds**. The browser refresh only reloads local API data; it does not itself fetch provider feeds.
-
-All alert records remain external, unverified reports until an operator independently verifies them. The assessment panel shows per-agent findings and limitations; it does not create an incident or authorize a response.
-
----
-
-## Promote a reviewed alert into an incident (Stage 6)
-
-An external alert can be promoted only after its review state is `reviewed`. The operator must supply or confirm the incident hazard type, description, location, event/report time, affected-person estimate, and at least one help type. Coordinates are copied only when the provider supplied them; they remain optional.
-
-```bash
-curl -X POST http://127.0.0.1:8000/api/alerts/1/promote \
-  -H 'Content-Type: application/json' \
-  -d '{"hazard_type":"flood","description":"Operator-verified flooding in homes near Example District.","location":"Example District","reported_at":"2026-11-25T10:00:00Z","people_affected":75,"help_needed":["evacuation","medical"],"latitude":26.9,"longitude":75.8}'
+```text
+earthquake_data.csv
 ```
 
-The operation is atomic: it creates one open incident using the existing prototype severity calculation and stores `linked_incident_id` / `linked_at` on the source alert. A duplicate promotion returns HTTP 409. The new incident immediately appears in `/api/incidents` and `/api/incidents/priority`, and can use the existing resource recommendation flow.
+---
 
-The feed does not supply an affected-person count or help-needed list. Those values are never inferred from magnitude, provider alert level, or coordinates. This remains an operator-assisted prototype, not an automatic emergency decision.
+## Output Schema
+
+| Column | Description |
+|---------|-------------|
+| SourceEventID | Unique project identifier |
+| USGSEventID | Original USGS event identifier |
+| Magnitude | Earthquake magnitude |
+| Latitude | Epicenter latitude |
+| Longitude | Epicenter longitude |
+| Depth | Depth below Earth's surface (km) |
+| Time | Event occurrence timestamp |
 
 ---
 
-## Automatic public-feed synchronization (Stage 7)
+## Dataset Statistics
 
-The FastAPI backend now starts independent background sync loops when the application starts: GDACS every 6 minutes by default, and USGS every 1 minute by default. Provider requests run in worker threads so they do not block normal API handling. Each provider has its own loop and failure log. The Alert Intelligence page continues refreshing the local API list every 60 seconds; the provider sync itself happens in the backend.
+Approximate values used in the project.
 
-Automatic sync is enabled by default. Disable it for offline work:
+| Property | Value |
+|----------|------|
+| Disaster Type | Earthquake |
+| Records Collected | ~18,681 |
+| Number of Columns | 7 |
+| Time Coverage | 2000–2026 |
+| Geographic Coverage | India |
 
-```bash
-RESQ_ALERT_AUTO_SYNC_ENABLED=false ./run.sh
+---
+
+## Output Produced
+
+```text
+earthquake_data.csv
+
+↓
+
+18,681 historical earthquake events
 ```
 
-Change the intervals (seconds) without editing code:
+---
 
-```bash
-RESQ_GDACS_SYNC_INTERVAL_SECONDS=600 RESQ_USGS_SYNC_INTERVAL_SECONDS=120 ./run.sh
+## Role in Overall Pipeline
+
+The earthquake dataset acts as the primary historical disaster dataset.
+
+It is later combined with GDACS disaster events to create a multi-hazard disaster database.
+
+```text
+earthquake_data.csv
+        │
+        ▼
+Data_Preprocessing.ipynb
 ```
 
-The intervals must be at least 30 seconds; invalid or smaller values fall back to defaults. Manual **Sync Public Feeds** remains available. Manual and scheduled syncs for the same provider are serialized so they cannot race one another.
+---
 
-A GDACS or USGS outage does not stop the application or erase previously saved alerts. The first failure in an outage streak emits one short provider warning; retries use capped exponential backoff and do not spam tracebacks. GET /api/alerts/sources exposes each provider's status (ok or offline), offline_since, last_error, failure_count, and retry_after_seconds. A successful fetch clears the offline state. The Alerts page and dashboard Live Alerts panel show 'Feeds offline - using saved/demo data' while either provider is offline.
+# 2.2 GDACS_API.ipynb
+
+## Objective
+
+While the USGS dataset only provides earthquake events, real-world disaster response systems must support multiple disaster types.
+
+The objective of this notebook is therefore to collect multi-hazard disaster alerts from GDACS, enabling the project to include floods, cyclones, droughts, wildfires, volcanoes, and other disaster categories.
+
+This significantly improves the diversity of the machine learning dataset.
 
 ---
 
-## Resource readiness and inventory control (Stage 8)
+## Data Source
 
-Resources can now be edited from the inventory page. Operators can update resource type, name, physical quantity, depot location, availability status, and optional coordinates. Each registration/update is recorded in `resource_change_history`, including before/after values, timestamp, and optional operator note.
+**Provider**
 
-The API supports `PATCH /api/resources/{resource_id}` and `GET /api/resources/{resource_id}/history`. Inventory changes are transactional. Physical quantity cannot be reduced below active simulation reservations, and a resource cannot be marked unavailable while a simulated plan still reserves units. Complete the simulation to release the reservation first.
+Global Disaster Alert and Coordination System (GDACS)
 
-The resource page displays physical stock separately from simulation-reserved and simulation-remaining quantities. This is still a prototype inventory register; it is not connected to a live hospital/agency inventory system.
+**RSS Feed**
 
----
+https://www.gdacs.org/xml/rss.xml
 
-## Incident operations lifecycle (Stage 9)
+**Response Format**
 
-Incidents now support an explicit operator lifecycle: `open → resolved → closed`, with `resolved → open` available for reopening when new information arrives. Closed incidents are final in this prototype. Status changes and operator-entered field notes are stored chronologically in `incident_updates`.
-
-| Method | URL | Purpose |
-|---|---|---|
-| PATCH | `/api/incidents/{incident_id}/status` | Apply an allowed status transition and optional note |
-| POST | `/api/incidents/{incident_id}/updates` | Add an operator note to the incident timeline |
-| GET | `/api/incidents/{incident_id}/updates` | Read status changes and operational notes; includes active simulation count |
-
-An incident cannot be closed while any response plan remains `simulated`. Complete those simulation plans first; the server enforces this rule transactionally. Open incidents remain in the priority queue; resolved and closed incidents do not.
-
-Operator notes are prototype audit entries and do not prove that responders attended or conditions changed. There is no operator authentication or role-based access control yet.
-
+RSS XML Feed
 
 ---
 
-## Incident-level AI-assisted agent pipeline (Phase 1)
+## Disaster Types Collected
 
-A separate incident-level workflow now runs five named agents in order: **MonitoringAgent**, **SeverityAgent**, **PrioritizationAgent**, **ResourceAllocationAgent**, and **NotificationAgent**. This does not replace the existing GDACS/USGS external-alert assessment endpoint; that original five-specialist feed assessment remains deterministic.
+The notebook extracts multiple disaster categories.
 
-- **MonitoringAgent** normalises each incoming report before it is saved (required fields are validated by the API schema and the database assigns the ID). In the pipeline it reviews the manual or promoted incident and, when available, its linked normalized GDACS/USGS alert. It can draft a hazard classification, description, location, and people-at-risk estimate for an operator to verify. It never creates or edits an incident.
-- **SeverityAgent** reports the existing deterministic severity score and factor breakdown. An enabled LLM may add explanatory text, but cannot change the numeric score or level.
-- **PrioritizationAgent** uses the deterministic score → people affected → report time → ID ordering. An LLM may add wording but cannot reorder the queue.
-- **ResourceAllocationAgent** calls the existing nearest/available-resource matcher and reports its assignments and shortfalls. LLM text cannot change resource IDs or quantities.
-- **NotificationAgent** prepares the high-severity alert, summarizes the validated outputs and states the next human review step. Database triggers record every action in `action_log`.
-
-Every new report (manual, promoted or demo) runs the five-agent pipeline. In MANUAL mode it receives a pending recommendation for operator review and approval. The automatic dispatch simulation is supervised by a severity threshold, pause switch and audit log. Only qualifying incidents create virtual database assignments when the explicit environment gate is enabled; no physical stock is changed and no real responder is contacted.
-
-Each run stores input summary, agent output, mode (llm or rules), rationale, confidence field, per-agent duration, total duration, and generation time. The confidence field is a prototype display value, not a calibrated probability.
-
-### Incident agent API
-
-| Method | URL | Purpose |
-|---|---|---|
-| POST | /api/incidents/{incident_id}/agent-runs | Run all five agents and persist an immutable trace |
-| GET | /api/incidents/{incident_id}/agent-trace | Read the most recent trace snapshots |
-
-Open an incident in the UI and select **Run Agent Pipeline**. Its **Agent Activity** section displays each agent's mode, timing, rationale, and structured output.
-
-### Optional LLM configuration
-
-LLM use is **disabled by default**. The app works offline and uses deterministic rules when disabled. If enabled, it sends JSON-mode requests to an OpenAI-compatible /chat/completions endpoint using the existing httpx dependency; no additional SDK is required.
-
-Copy .env.example as a reference, then set the values in the environment used to launch FastAPI. The example file is not loaded automatically by the application.
-
-| Variable | Default | Purpose |
-|---|---|---|
-| LLM_ENABLED | false | Explicit opt-in to LLM calls |
-| LLM_BASE_URL | https://api.openai.com/v1 | OpenAI-compatible API base URL |
-| LLM_API_KEY | empty | Optional provider key; never commit a real key |
-| LLM_MODEL | gpt-4o-mini | Provider model identifier |
-| LLM_TIMEOUT_SECONDS | 8 | Per-request timeout |
-
-Linux/macOS example:
-
-~~~bash
-export LLM_ENABLED=true
-export LLM_BASE_URL="https://api.openai.com/v1"
-export LLM_API_KEY="YOUR_KEY_IN_YOUR_SHELL_ONLY"
-export LLM_MODEL="gpt-4o-mini"
-export LLM_TIMEOUT_SECONDS=8
-cd backend
-uvicorn app.main:app --reload
-~~~
-
-Windows PowerShell example:
-
-~~~powershell
-$env:LLM_ENABLED = "true"
-$env:LLM_BASE_URL = "https://api.openai.com/v1"
-$env:LLM_API_KEY = "YOUR_KEY_IN_YOUR_SHELL_ONLY"
-$env:LLM_MODEL = "gpt-4o-mini"
-$env:LLM_TIMEOUT_SECONDS = "8"
-cd backend
-uvicorn app.main:app --reload
-~~~
-
-Every provider response must be JSON and pass its agent's Pydantic schema. A disabled provider, missing configuration, HTTP error, timeout, malformed JSON, or schema-validation failure triggers deterministic fallback. Do not put real API keys in source control, screenshots, logs, or issue reports.
-
-**Safety boundary:** LLM output is a suggestion only. It cannot create/modify incidents, change severity scores or priority order, reserve stock, approve a recommendation, create a response plan, or dispatch resources. Phase 1 remains advisory; the automatic dispatch simulation is supervised by a severity threshold, pause switch and audit log. It creates virtual assignments only.
-
+- Earthquake
+- Flood
+- Cyclone
+- Drought
+- Wildfire
+- Volcano
 
 ---
 
-## Severity rules v4 and affected-area priority (Phase 2)
+## Input
 
-Severity remains a transparent **0–100 prototype estimate**, not a calibrated probability or official emergency instruction. Rules version `demo-rules-v4` retains the same six weights and adds an optional explicit vulnerable-groups field. Explicit operator selections take precedence; when the list is empty, conservative description/location keyword matching remains the fallback:
+```text
+GDACS RSS Feed
+```
 
-| Factor | Maximum | Rule summary |
-|---|---:|---|
-| People affected | 35 | Reported people-count bands |
-| Immediate help | 20 | No immediate need: 5; one immediate type: 15; multiple: 20 |
-| Hazard type | 10 | Small declared-category baseline weight |
-| Hazard signal | 15 | Strongest supported provider alert level or hazard measurement |
-| Event/report recency | 15 | Under 1 hour: 15; up to 6 hours: 12; up to 24 hours: 9; up to 72 hours: 5; older/missing: 0 |
-| Vulnerable population | 5 | Explicit vulnerable_groups selections (children, elderly, hospital, school, pregnant_women, disabled); narrative keyword matching is used only when no groups are selected |
-
-Hazard signal bands include GDACS-style `green` / `orange` / `red` alert levels, USGS-style earthquake magnitudes, cyclone category/wind measurements, and flood-water depth with supported units. If both a provider alert level and magnitude are supplied, the strongest supported signal is used once, not added twice. Unsupported units are stored for context and receive no invented points.
-
-Open incidents retain the deterministic order **severity score → people affected → earlier report time → ID**. The new `GET /api/incidents/areas/priority` endpoint groups open incidents by the recorded location string (trimmed and matched case-insensitively), then ranks areas by highest individual incident score, total reported people affected, earliest report, and top incident ID. It does not geocode locations, infer administrative boundaries, or query population data.
-
-Older incidents with a previous or missing rules version are recalculated at startup using the stored incident fields, migration 012 hazard metadata and migration 015 vulnerable-group field. No incident is deleted. The new area view is shown on the main dashboard and can be refreshed with the rest of the dashboard data.
-
+No local dataset is required.
 
 ---
 
-## Automatic dispatch simulation (Phase 3)
+## Operations Performed
 
-> **Off by default.** The synopsis requires human approval before any simulated dispatch, so AUTO can only be selected when the backend is started with `RESQ_ALLOW_AUTO_DISPATCH=true`. A previously saved AUTO setting has no effect without it.
+The notebook performs the following workflow.
 
-The operator-controlled setting is stored in SQLite and defaults to **MANUAL**.
-In MANUAL mode, recommendations and response plans continue to require the
-existing operator decisions. In AUTO mode, open incidents at or above the
-configured High/Critical threshold run the five-agent trace, create a resource
-recommendation, and create a simulated deployment assignment.
+### Step 1
 
-AUTO reservations are created in one `BEGIN IMMEDIATE` transaction. The
-transaction re-checks resource availability and active reservations before it
-records the recommendation approval, response plan, per-resource deployment
-assignment, and audit events. Each deployment records `incident_id`,
-`resource_id`, quantity, state and actor (`system-auto`). Resource inventory
-reports both reserved and deployed quantities; the physical stock quantity is
-not edited. The ledger prevents double-reservation and negative remaining stock.
+Connect to the GDACS RSS feed.
 
-The emergency pause switch prevents new AUTO assignments and shortfall retries.
-Complete and Recall release the virtual reservation and record lifecycle events.
-When new resource stock is added or increased, previously recorded shortfalls
-are retried in deterministic incident priority order. The retry calculates only
-the remaining unfilled quantity after earlier active assignments, rather than
-requesting the full original amount again.
+↓
 
-API:
-- `GET/PATCH /api/dispatch/settings` — read or update mode, pause state and minimum severity.
-- `GET /api/dispatch/deployments` — view per-resource assignments and their lifecycle state.
-- `GET /api/dispatch/audit` — inspect audit events, including the `system-auto` actor.
-- `POST /api/dispatch/incidents/{id}/retry` — explicitly retry a recorded shortfall.
-- `POST /api/response-plans/{id}/recall` — recall an active AUTO simulation.
-- `POST /api/response-plans/{id}/complete` — complete and release an active simulation.
+### Step 2
 
-**Safety boundary:** this is not real-world dispatch. AUTO creates database
-assignments and virtual stock reservations only. It does not contact emergency
-services, send SMS, move real teams/vehicles, or physically deduct inventory.
-The mode switch and emergency pause are operator workflow controls in this
-academic prototype, not authenticated security controls.
+Download the latest disaster alerts.
 
+↓
 
----
+### Step 3
 
-## Real-time dashboard (Phase 4)
+Parse the XML feed.
 
-The FastAPI backend exposes \`GET /api/events/stream\` as Server-Sent Events.
-A thread-safe in-process event hub broadcasts lightweight change notices after
-alerts arrive or incidents, recommendations, resources, response plans,
-dispatch settings, and agent runs change. The event stream is an invalidation
-signal; the frontend reloads canonical records using the existing REST APIs.
+↓
 
-The React data context owns one shared \`EventSource\` connection. The browser
-reconnects automatically; while SSE is unavailable, a 10-second REST polling
-fallback keeps dashboard data current. The top bar shows **LIVE**,
-**RECONNECTING**, or **POLLING**.
+### Step 4
 
-The dashboard shows:
-- A newest-first GDACS/USGS alerts feed with provider severity badges.
-- The Leaflet map with severity-coloured incident locations and resource markers.
-- Resource availability by rescue teams, ambulances, shelters and supplies,
-  separating unreserved available stock from active simulated deployments.
-- Active response-plan operations with assigned units, straight-line distance,
-  an explicit unavailable ETA, and Complete/Recall actions.
-- A lightweight SVG incidents-by-hazard chart.
+Extract disaster metadata.
 
-SSE uses a bounded in-process queue and is suitable for this single-process
-academic prototype. It is not a durable event log or a cross-worker broker.
-A multi-worker deployment would need shared messaging. If the browser misses
-an event, reconnect and REST refresh restore current state.
+Information collected includes:
 
+- Disaster title
+- Disaster type
+- Alert level
+- Severity
+- Country
+- Latitude
+- Longitude
+- Published time
+- Summary
+- Reference URL
 
----
+↓
 
-## Demo mode and acceptance walkthrough (Phase 5)
+### Step 5
 
-ResQ Command includes three repeatable synthetic scenarios: **cyclone**, **flood**, and **earthquake**. Each scenario creates three sample alerts across different areas, promotes them through the same reviewed-alert incident workflow, creates four clearly labeled demo resource pools, runs the five incident agents, and recalculates the priority queue. Stable RESQ-DEMO event IDs make the operation idempotent: running the same scenario again updates the same alerts and reuses their linked incidents and demo inventory.
+Convert GDACS disaster codes into human-readable disaster categories.
 
-Every demo alert title, incident description/location, resource name/location, and raw provider payload is marked **SIMULATED**. The samples are invented for this product demonstration; they are not current GDACS/USGS reports, measured populations, verified depots, or live hazard conditions. The demo does not call public feeds.
+Example:
 
-### Run it from the dashboard
+```text
+EQ → Earthquake
 
-1. Start the backend and frontend using the Quick Start instructions above.
-2. **MANUAL path:** open **Dispatch Simulation** and confirm the default mode is MANUAL. Create or open an incident, generate a resource recommendation, approve it, then create and approve a response plan. The plan records the virtual reservation and action history.
-3. Stop the MANUAL launcher. **AUTO path:** run `./run.sh --demo` (Windows: `run.bat --demo`). This explicitly opens the safety gate for that demo process, prepares the synthetic cyclone inventory, sets AUTO at the High severity threshold with the pause switch off, and runs the cyclone scenario. It is the automatic dispatch simulation, supervised by a severity threshold, pause switch and audit log.
-4. Watch the alerts, map, severity/area-priority queue, resource counts, agent activity and Active Rescue Operations panel update through SSE. Use the emergency pause switch to stop new AUTO assignments; the audit log shows the simulation decisions.
-5. Return to MANUAL after the demo if you do not want subsequent qualifying reports to create virtual assignments. AUTO creates virtual database assignments only; it does not send responders, move vehicles or change physical stock.
+FL → Flood
 
-### API and command-line options
+TC → Cyclone
 
-Run one scenario through the same API used by the dashboard:
+DR → Drought
 
-~~~bash
-curl -X POST http://127.0.0.1:8000/api/demo/simulate -H 'Content-Type: application/json' -d '{"scenario":"cyclone"}'
-~~~
+WF → Wildfire
 
-The accepted scenario values are cyclone, flood, and earthquake. The response reports created/updated alert counts, incident IDs, agent-run count, priority order, dispatch mode, virtual assignment count, and the simulation disclaimer. Unknown scenarios return HTTP 422.
+VO → Volcano
+```
 
-To seed the configured local SQLite database without opening the browser, run this from the repository root:
+↓
 
-~~~bash
-python backend/scripts/seed_demo.py cyclone
-python backend/scripts/seed_demo.py flood
-python backend/scripts/seed_demo.py earthquake
-~~~
+### Step 6
 
-The script runs the same service as the API. It initializes migrations first, but it does not clear the database. Demo records remain in the selected database and should only be seeded into a development/demo database. The regular command remains MANUAL. For an explicitly gated AUTO scenario, use `RESQ_ALLOW_AUTO_DISPATCH=true python backend/scripts/seed_demo.py cyclone --auto`; the inventory is prepared first, then AUTO is enabled and the cyclone scenario runs.
+Convert the extracted information into a structured Pandas DataFrame.
 
-### Architecture at a glance
+↓
 
-~~~text
-GDACS / USGS public feeds ----\
-                               > Alert adapters -> SQLite alert register -> operator review
-Dashboard demo scenario ------/                                      |
-                                                                      v
-                                                         Incident promotion / creation
-                                                                      |
-                                      +-------------------------------+------------------+
-                                      v                                                  v
-                              Severity rules (0-100)                            Five named agents
-                                      |                                      (LLM optional; rules fallback)
-                                      v                                                  |
-                           Deterministic priority queue <-------------------------------+
-                                      |
-                                      v
-                         Resource matching + shortfall report
-                                      |
-                         +------------+-------------+
-                         |                          |
-                      MANUAL                       AUTO
-                 operator decisions       threshold + pause checks
-                         |                          |
-                         v                          v
-                  response plan             transactional virtual
-                    approval                 assignment + audit log
-                         +------------+-------------+
-                                      |
-                                      v
-                         SQLite records / audit history
-                                      |
-                                      v
-                     EventHub -> SSE /api/events/stream
-                                      |
-                                      v
-                    React 19 + Leaflet live dashboard
-~~~
+### Step 7
 
-### Incident agent responsibilities
+Assign a unique project-level identifier.
 
-| Agent | Responsibility | Safety boundary |
-|---|---|---|
-| MonitoringAgent | Summarizes incident and linked alert evidence for operator review | Does not create or edit incidents |
-| SeverityAgent | Reports deterministic score and factor breakdown | LLM text cannot change the numeric score or severity level |
-| PrioritizationAgent | Explains deterministic severity → people → time → ID order | LLM cannot reorder the priority queue |
-| ResourceAllocationAgent | Explains resource matches, quantities and shortfalls | LLM cannot choose resource IDs or override stock checks |
-| NotificationAgent | Summarizes agent findings and next operator step | Advisory only; cannot approve, dispatch, or change stored records |
+↓
 
-The existing external-alert assessment workflow is a separate explainable feed-quality pipeline. The incident-level agent pipeline is the five-agent sequence above. LLM use remains disabled by default; without credentials, all workflows use deterministic rules.
+### Step 8
 
-### Environment variables
+Perform data cleaning.
 
-| Variable | Default | Purpose |
-|---|---|---|
-| RELIEF_DATABASE_PATH | backend/data/relief.db | Override the SQLite database file |
-| RESQ_ALERT_AUTO_SYNC_ENABLED | false | Enable/disable background public-feed synchronization |
-| RESQ_ALLOW_AUTO_DISPATCH | false | Safety gate for the automatic dispatch simulation; must be explicitly enabled |
-| RESQ_GDACS_SYNC_INTERVAL_SECONDS | 360 | GDACS refresh interval; minimum 30 seconds |
-| RESQ_USGS_SYNC_INTERVAL_SECONDS | 60 | USGS refresh interval; minimum 30 seconds |
-| LLM_ENABLED | false | Explicitly opt in to provider calls |
-| LLM_BASE_URL | https://api.openai.com/v1 | OpenAI-compatible API base URL |
-| LLM_API_KEY | empty | Provider key; keep it in the process environment, never in Git |
-| LLM_MODEL | gpt-4o-mini | Provider model identifier |
-| LLM_TIMEOUT_SECONDS | 8 | Per-request timeout |
+Operations include:
 
-No new runtime dependency is required for demo mode, SSE or visualization. The event stream uses FastAPI StreamingResponse, and the dashboard chart uses SVG.
+- Duplicate removal
+- Missing value handling
+- Timestamp formatting
+- Column standardization
 
-### Spec-to-code mapping
+↓
 
-| Project requirement | Implementing files |
-|---|---|
-| 1. Multi-agent emergency detection, severity analysis and response coordination | backend/app/agent_orchestrator.py, backend/app/agents/, backend/app/llm/, backend/app/severity.py, backend/app/routers/incidents.py, frontend/src/pages/IncidentDetails.jsx |
-| 2. Prioritize affected areas by urgency and people at risk | backend/app/prioritization.py, backend/app/routers/incidents.py, backend/app/schemas.py, frontend/src/components/dashboard/AreaPriorityTable.jsx, frontend/src/components/dashboard/PriorityQueueTable.jsx |
-| 3. Coordinate rescue teams, ambulances, shelters and supplies through dispatch workflows | backend/app/recommendations.py, backend/app/auto_dispatch_service.py, backend/app/auto_dispatch_repository.py, backend/app/response_plan_repository.py, backend/app/routers/dispatch.py, backend/app/routers/response_plans.py, frontend/src/pages/ResponsePlans.jsx |
-| 4. Real-time alerts, disaster locations, resource availability and operations | backend/app/event_hub.py, backend/app/routers/events.py, backend/app/routers/alerts.py, frontend/src/context/DataContext.jsx, frontend/src/components/incidents/IncidentMapPanel.jsx, frontend/src/components/dashboard/DashboardLivePanels.jsx, frontend/src/components/layout/Topbar.jsx |
-| One-click reproducible demonstration | backend/app/demo_service.py, backend/app/demo_schemas.py, backend/app/routers/demo.py, backend/scripts/seed_demo.py, run.sh, run.bat, frontend/src/services/demoService.js, frontend/src/pages/Dashboard.jsx |
+### Step 9
 
-### Honest limitations
-
-- This project does **not** predict disasters. It ingests public provider reports and manually entered reports, then applies explainable prototype rules and agent summaries.
-- Severity and affected-person figures are not calibrated forecasts or official emergency guidance. Demo counts and locations are synthetic.
-- AUTO mode creates database assignments and virtual reservations only. No emergency-service API, SMS, real responder, vehicle, hospital inventory or physical stock is connected.
-- Distances are Haversine straight-line estimates, not road routes or ETAs. Resource locations and quantities are locally registered, not independently verified.
-- The optional LLM is not required, can fail over to deterministic rules, and cannot override the deterministic scores, priority order, allocation checks or operator controls.
-- The prototype does not yet provide authentication or role-based access control. Do not use it for real emergency operations.
-
-### Automated checks
-
-The release workflow `.github/workflows/ci.yml` runs the backend pytest suite on Python 3.12 and the frontend production build on pushes and pull requests targeting `main`. The existing `backend-tests.yml` workflow is retained. Recorded local results are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
-
-
-### System status endpoint
-
-`GET /api/system/status` reports whether the LLM is enabled and configured (never the key),
-the configured model name, per-provider GDACS/USGS health, whether the AUTO safety gate
-is open, current dispatch mode and pause state, and the application version. The dashboard
-shows these operating states in the top bar.
-
-### LLM smoke test
-
-The optional smoke test runs one clearly labeled synthetic flood incident through
-the existing five-agent incident pipeline and prints each agent's actual LLM or
-rules mode and rationale. It reads configuration only from the process environment.
-With LLM disabled or without a key it skips before creating a database record. With
-a configured provider it stores one SIMULATED smoke-test incident and an immutable
-agent trace; provider failures are reported as deterministic-rules fallback without
-printing credentials.
-
-Run from the repository root using the backend virtual environment:
-
-    LLM_ENABLED=true LLM_API_KEY=YOUR_KEY_IN_YOUR_SHELL_ONLY \
-      backend/.venv/bin/python backend/scripts/llm_smoke_test.py
-
-Do not commit API keys or put them in screenshots, logs, or the collection. Normal
-application startup still requires no LLM environment variables.
-
-
-## Contributing
-
-Contributions are welcome!
-
-1. Fork this repository.
-2. Create a new branch.
-3. Make your changes.
-4. Test your changes.
-5. Submit a pull request for review.
+Export the processed dataset.
 
 ---
 
-## Atomic Recommendation Reservations & Additional Evidence
+## Output Dataset
 
-- **Atomic approval & virtual reservation (`migration 016`):** Approving a recommendation re-checks stock and writes `active` rows in `recommendation_reservations` inside one `BEGIN IMMEDIATE` transaction (`stock_reserved: true`, `dispatch_executed: false`, `operator_identity_verified: false`). Stale stock returns `409 Conflict` with per-resource `conflicts` and rolls back cleanly.
-- **Offline-first startup:** `RESQ_ALERT_AUTO_SYNC_ENABLED` defaults to `false` so local startup makes zero automatic GDACS/USGS requests.
-- **Additional evidence:** Curated workflow Postman collection in `docs/postman/`, rendered OpenStreetMap sample screenshots (`docs/screenshots/11-map-no-coordinates-sample.png` and `12-map-with-coordinates-sample.png`), and facilitator script + blank results template in `docs/usability/`.
+```text
+gdacs_data.csv
+```
+
+---
+
+## Output Schema
+
+| Column | Description |
+|---------|-------------|
+| GDACSEventID | GDACS disaster identifier |
+| DisasterType | Disaster category |
+| AlertLevel | GDACS alert level |
+| Severity | Disaster severity |
+| Country | Country affected |
+| Latitude | Disaster latitude |
+| Longitude | Disaster longitude |
+| Title | Disaster title |
+| Published | Publication timestamp |
+| Link | GDACS event URL |
+| Summary | Disaster description |
+
+---
+
+## Dataset Statistics
+
+| Property | Value |
+|----------|------|
+| Disaster Categories | 6+ |
+| Source | GDACS RSS Feed |
+| Response Format | XML |
+| Output Columns | 11 |
+
+---
+
+## Output Produced
+
+```text
+gdacs_data.csv
+
+↓
+
+Multi-hazard disaster dataset
+```
+
+---
+
+## Role in Overall Pipeline
+
+The GDACS dataset complements the earthquake dataset collected from USGS.
+
+Instead of training only on earthquakes, the final disaster database includes multiple disaster categories.
+
+```text
+USGS_API.ipynb
+        │
+        ├──────────────┐
+        │              │
+        ▼              ▼
+earthquake_data.csv    gdacs_data.csv
+        │              │
+        └──────┬───────┘
+               ▼
+Data_Preprocessing.ipynb
+```
+
+---
+
+## Summary
+
+At the completion of the data collection stage, two standardized datasets are available.
+
+| Notebook | Output |
+|----------|--------|
+| USGS_API.ipynb | earthquake_data.csv |
+| GDACS_API.ipynb | gdacs_data.csv |
+
+These datasets provide the historical disaster information required for the next stage of the pipeline, where they are merged into a unified multi-hazard disaster dataset using **Data_Preprocessing.ipynb**.
 
 
-## Public demo deployment
+# 2.3 Data_Preprocessing.ipynb
 
-The public demo is hosted at https://resq-command-ai.vercel.app. It is an unauthenticated academic demonstration, not a multi-user operational service. Public-demo mode blocks Gemini key configuration and manual external-feed sync, keeps dispatch settings read-only, and applies a modest per-instance in-memory request limit. That limit is not a durable global quota or a substitute for authentication. Platform Gemini credentials remain server-side; public visitors may still cause configured advisory calls, so the deployment owner must monitor provider usage and configure provider-side quotas. Do not submit personal, confidential, or operational emergency data.
+## Objective
 
-Vercel Functions do not provide durable local SQLite storage. Each fresh function instance seeds synthetic scenarios when its local database is empty; user edits and generated records are temporary and may disappear on a cold start or when another instance handles the request. Do not treat the public demo as persistent storage.
+The purpose of this notebook is to construct the final machine learning dataset by integrating disaster information, historical weather observations, and population exposure data into a single structured dataset.
 
-Visitor AI mode is request-scoped: Auto may use the configured LLM with deterministic fallback, while Rules only suppresses LLM calls for that browser's requests. It does not change another visitor's mode or the deterministic severity, priority, stock-validation, or dispatch controls.
+Unlike the previous notebooks, this notebook does not collect new information from external APIs. Instead, it performs extensive preprocessing, validation, merging, filtering, and feature generation to produce a clean dataset suitable for regression model training.
+
+The output of this notebook serves as the direct input to the **ImpactScore Regression Model**.
+
+---
+
+## Position in Project Workflow
+
+```text
+earthquake_data.csv
+        │
+        │
+weather_useful_events.csv
+        │
+        │
+WorldPop Population Raster
+        │
+        ▼
+Data_Preprocessing.ipynb
+        │
+        ▼
+final_disaster_dataset.csv
+        │
+        ▼
+ImpactScore_Regression_Model.ipynb
+```
+
+---
+
+## Input Files
+
+The notebook requires the following datasets.
+
+| Input File | Source | Purpose |
+|------------|--------|----------|
+| earthquake_data.csv | USGS_API.ipynb | Historical earthquake events |
+| weather_useful_events.csv | OpenMeteo_API.ipynb | Historical weather conditions |
+| worldpop_india_2020.tif | WorldPop_API.ipynb | Population raster |
+| worldpop_selected_metadata.json | WorldPop_API.ipynb | Raster metadata |
+
+---
+
+## Input Features
+
+The preprocessing pipeline begins with disaster information collected from USGS and weather observations obtained from Open-Meteo.
+
+The primary attributes include:
+
+```text
+SourceEventID
+Magnitude
+Latitude
+Longitude
+Depth
+Time
+Temperature
+Humidity
+Rainfall
+WindSpeed
+```
+
+Population information is then extracted from the WorldPop raster using each disaster location.
+
+---
+
+## Processing Pipeline
+
+The notebook performs the following sequence of operations.
+
+### Step 1 — Validate Required Inputs
+
+Before processing begins, all required datasets are verified.
+
+Validation includes:
+
+- File existence
+- Directory validation
+- Required metadata availability
+- Raster availability
+
+If any required dataset is missing, the notebook terminates with an informative error message.
+
+---
+
+### Step 2 — Load Disaster Dataset
+
+Historical earthquake events are loaded into a Pandas DataFrame.
+
+Operations performed include:
+
+- Parsing timestamps
+- Removing duplicate records
+- Standardizing column names
+- Converting numeric columns
+- Resetting DataFrame index
+
+---
+
+### Step 3 — Load Historical Weather Dataset
+
+Historical weather observations are loaded.
+
+Collected weather variables include:
+
+```text
+Temperature
+
+Humidity
+
+Rainfall
+
+WindSpeed
+```
+
+The weather data is matched to disaster events using the common event identifier.
+
+---
+
+### Step 4 — Read WorldPop Population Raster
+
+The notebook opens the WorldPop GeoTIFF raster.
+
+For every disaster event:
+
+- Latitude is converted into raster coordinates.
+- Longitude is converted into raster coordinates.
+- Raster cell values are extracted.
+- Population exposure is computed.
+
+The notebook also reads metadata describing:
+
+- Country
+- Year
+- Coordinate Reference System
+- Raster dimensions
+- Pixel resolution
+
+---
+
+### Step 5 — Calculate Population Exposure
+
+For every disaster location, the notebook estimates:
+
+```text
+Population
+
+PopulationDensity
+```
+
+These features describe the potential number of people exposed to the disaster.
+
+Events located outside the raster extent or containing invalid population values are removed.
+
+---
+
+### Step 6 — Merge Weather Information
+
+Weather observations are merged with disaster records.
+
+The merged dataset now contains:
+
+- Disaster information
+- Geographic coordinates
+- Weather variables
+- Population exposure
+
+---
+
+### Step 7 — Feature Engineering
+
+Additional predictive variables are generated.
+
+The notebook derives:
+
+```text
+Severity
+
+ImpactScore
+```
+
+Severity is assigned using disaster characteristics.
+
+ImpactScore is computed using multiple contributing factors including:
+
+- Magnitude
+- Population
+- Population Density
+- Rainfall
+- Wind Speed
+
+These engineered features become the target variables used during regression model development.
+
+---
+
+### Step 8 — Final Dataset Validation
+
+Before exporting the dataset, the notebook performs several validation checks.
+
+These include:
+
+- Missing value detection
+- Duplicate removal
+- Numeric type validation
+- Coordinate validation
+- Population validation
+- Weather validation
+
+---
+
+### Step 9 — Export Dataset
+
+The processed dataset is exported as
+
+```text
+final_disaster_dataset.csv
+```
+
+---
+
+## Output Dataset
+
+```text
+final_disaster_dataset.csv
+```
+
+---
+
+## Output Features
+
+The exported dataset contains information describing:
+
+### Disaster Information
+
+```text
+SourceEventID
+
+DisasterType
+
+Magnitude
+
+Depth
+
+Time
+```
+
+### Geographic Information
+
+```text
+Latitude
+
+Longitude
+```
+
+### Weather Features
+
+```text
+Temperature
+
+Humidity
+
+Rainfall
+
+WindSpeed
+```
+
+### Population Features
+
+```text
+Population
+
+PopulationDensity
+```
+
+### Engineered Features
+
+```text
+Severity
+
+ImpactScore
+```
+
+---
+
+## Role in Machine Learning Pipeline
+
+The generated dataset represents the final feature matrix used for regression model training.
+
+```text
+Raw Disaster Data
+        │
+Weather Data
+        │
+Population Data
+        │
+        ▼
+Data_Preprocessing.ipynb
+        │
+        ▼
+final_disaster_dataset.csv
+        │
+        ▼
+ImpactScore Regression Model
+```
+
+---
+
+# 2.4 WorldPop_API.ipynb
+
+## Objective
+
+The purpose of this notebook is to acquire and prepare high-resolution population data for India using the WorldPop project.
+
+Rather than storing population as simple tabular data, WorldPop provides a raster where every pixel represents the estimated number of people living within that geographic cell.
+
+The notebook prepares this raster for rapid lookup during disaster preprocessing.
+
+---
+
+## Data Source
+
+Provider
+
+```text
+WorldPop
+```
+
+API
+
+```text
+https://hub.worldpop.org
+```
+
+Dataset
+
+```text
+India Population Raster
+```
+
+Coordinate Reference System
+
+```text
+EPSG:4326
+```
+
+---
+
+## Outputs Produced
+
+The notebook generates several reusable files.
+
+```text
+worldpop_metadata.csv
+
+worldpop_selected_metadata.json
+
+worldpop_india_2020.tif
+
+worldpop_population.npy
+```
+
+These outputs are later consumed by Data_Preprocessing.ipynb.
+
+---
+
+## Processing Workflow
+
+```text
+WorldPop API
+
+        │
+
+        ▼
+
+Metadata Download
+
+        │
+
+        ▼
+
+Select India Dataset
+
+        │
+
+        ▼
+
+Download Population Raster
+
+        │
+
+        ▼
+
+Validate Raster
+
+        │
+
+        ▼
+
+Create Clean NumPy Array
+
+        │
+
+        ▼
+
+Save Metadata
+
+        │
+
+        ▼
+
+Ready for Population Lookup
+```
+
+---
+
+## Step-by-Step Operations
+
+### Step 1 — Retrieve Metadata
+
+The notebook first attempts to connect to the WorldPop REST API.
+
+The metadata catalogue contains information including:
+
+- Country
+- Dataset name
+- Available years
+- Raster URL
+- Coordinate system
+
+If the API is temporarily unavailable, the notebook falls back to the locally cached metadata file, ensuring reproducibility.
+
+---
+
+### Step 2 — Select India Dataset
+
+The metadata catalogue is filtered to identify the required India population raster.
+
+Selection criteria include:
+
+- Country: India
+- Population dataset
+- Desired reference year
+
+The selected metadata is saved for downstream processing.
+
+---
+
+### Step 3 — Download Population Raster
+
+The selected GeoTIFF raster is downloaded.
+
+The raster contains gridded estimates of the population distribution across India.
+
+Each raster cell corresponds to a geographic location and stores the estimated number of residents.
+
+---
+
+### Step 4 — Validate Raster
+
+After downloading, the notebook validates:
+
+- Raster dimensions
+- Coordinate Reference System
+- Spatial bounds
+- Resolution
+- NoData values
+
+This ensures the raster can be safely queried during preprocessing.
+
+---
+
+### Step 5 — Convert Raster to NumPy
+
+To improve lookup performance, the raster is converted into a clean NumPy array.
+
+Benefits include:
+
+- Faster coordinate lookup
+- Lower repeated disk access
+- Efficient population extraction
+- Simplified downstream computations
+
+---
+
+### Step 6 — Save Metadata
+
+The notebook exports metadata describing:
+
+- Country
+- Dataset year
+- Raster dimensions
+- CRS
+- Bounds
+- Resolution
+
+This metadata is later reused by the preprocessing notebook.
+
+---
+
+### Step 7 — Validate Population Lookup
+
+A helper function performs coordinate-based lookup.
+
+Given:
+
+```text
+Latitude
+
+Longitude
+```
+
+the function:
+
+1. Converts coordinates into raster indices.
+
+2. Checks raster bounds.
+
+3. Returns the corresponding population value.
+
+4. Handles NoData pixels safely.
+
+This validation confirms that population extraction works correctly before integrating the raster into the machine learning pipeline.
+
+---
+
+## Generated Files
+
+| Output | Purpose |
+|---------|---------|
+| worldpop_metadata.csv | Complete metadata catalogue |
+| worldpop_selected_metadata.json | Selected India dataset information |
+| worldpop_india_2020.tif | Population raster |
+| worldpop_population.npy | Optimized NumPy array |
+
+---
+
+## Role in Overall Pipeline
+
+WorldPop provides demographic exposure information that cannot be obtained from disaster APIs alone.
+
+The generated raster products are consumed directly by the preprocessing stage.
+
+```text
+WorldPop API
+
+      │
+
+      ▼
+
+Population Raster
+
+      │
+
+      ▼
+
+Data_Preprocessing.ipynb
+
+      │
+
+      ▼
+
+Population
+
+Population Density
+
+      │
+
+      ▼
+
+Final Disaster Dataset
+```
+
+---
+
+## Summary
+
+The WorldPop notebook transforms raw population raster data into optimized geospatial resources suitable for machine learning.
+
+Unlike traditional tabular datasets, the raster enables population estimation at any geographic coordinate, allowing every disaster event to be enriched with population exposure metrics. These features play a significant role in estimating disaster severity and predicting the overall impact score during model training.
+
+
+# 2.5 OpenMeteo_API.ipynb
+
+## Objective
+
+The purpose of this notebook is to enrich every useful disaster event with the historical weather conditions that existed at the disaster location when the event occurred.
+
+Unlike conventional weather datasets that provide observations for fixed meteorological stations, this notebook retrieves location-specific historical weather information directly from the Open-Meteo Archive API using the exact geographic coordinates and timestamp of each disaster.
+
+The generated weather attributes become important predictive variables for the machine learning model, since rainfall, humidity, temperature, and wind speed significantly influence disaster severity and overall impact.
+
+---
+
+## Position in Project Workflow
+
+```text
+Useful Disaster Events
+(from Data_Preprocessing filtering)
+
+            │
+
+            ▼
+
+OpenMeteo_API.ipynb
+
+            │
+
+            ▼
+
+Historical Weather Collection
+
+            │
+
+            ▼
+
+weather_useful_events.csv
+
+            │
+
+            ▼
+
+Final Dataset Construction
+```
+
+---
+
+# Data Source
+
+Provider
+
+```text
+Open-Meteo Historical Weather API
+```
+
+Dataset
+
+```text
+Historical Archive API
+```
+
+Coverage
+
+```text
+Worldwide
+```
+
+Coordinate System
+
+```text
+EPSG:4326 (Latitude / Longitude)
+```
+
+---
+
+# Purpose
+
+This notebook retrieves historical weather observations corresponding to every disaster event.
+
+Instead of downloading an entire country's weather history, the notebook requests weather only for disaster locations, making the data collection process significantly more efficient.
+
+For every disaster event, the notebook retrieves weather conditions nearest to the disaster occurrence time.
+
+---
+
+# Input Files
+
+The notebook consumes the filtered disaster dataset generated during preprocessing.
+
+Input file
+
+```text
+useful_disaster_events.csv
+```
+
+(The notebook reads the disaster dataset produced by the previous preprocessing stage.)
+
+---
+
+# Input Parameters
+
+For every disaster event, the following information is supplied to the Open-Meteo Archive API.
+
+```text
+Latitude
+
+Longitude
+
+Event Time
+```
+
+These three parameters uniquely determine the weather conditions associated with the disaster.
+
+---
+
+# Weather Variables Retrieved
+
+The notebook collects four environmental variables.
+
+```text
+Temperature
+
+Relative Humidity
+
+Rainfall
+
+Wind Speed
+```
+
+These variables are later incorporated into the machine learning feature set.
+
+---
+
+# Processing Workflow
+
+```text
+Useful Disaster Events
+
+        │
+
+        ▼
+
+Read Disaster Dataset
+
+        │
+
+        ▼
+
+Validate Coordinates
+
+        │
+
+        ▼
+
+Build OpenMeteo API Request
+
+        │
+
+        ▼
+
+Request Historical Weather
+
+        │
+
+        ▼
+
+Parse Hourly Response
+
+        │
+
+        ▼
+
+Find Weather Closest
+to Disaster Time
+
+        │
+
+        ▼
+
+Extract Weather Variables
+
+        │
+
+        ▼
+
+Checkpoint Save
+
+        │
+
+        ▼
+
+weather_useful_events.csv
+```
+
+---
+
+# Detailed Processing Steps
+
+## Step 1 — Load Disaster Dataset
+
+The notebook loads the disaster dataset.
+
+Each record contains
+
+```text
+SourceEventID
+
+Latitude
+
+Longitude
+
+Time
+```
+
+These attributes are required for querying the Open-Meteo Archive API.
+
+---
+
+## Step 2 — Validate Input Dataset
+
+Before any API requests are sent, the notebook validates the input.
+
+Validation includes
+
+- Dataset availability
+- Required columns
+- Coordinate validity
+- Timestamp availability
+- Duplicate event IDs
+
+Any invalid records are ignored before processing begins.
+
+---
+
+## Step 3 — Validate Geographic Coordinates
+
+Every disaster coordinate is checked before contacting the API.
+
+Validation includes
+
+- Latitude range
+
+```text
+-90° to +90°
+```
+
+- Longitude range
+
+```text
+-180° to +180°
+```
+
+Events with invalid coordinates are skipped.
+
+---
+
+## Step 4 — Build Archive API Request
+
+For every disaster, the notebook constructs a historical weather request.
+
+The request contains
+
+```text
+Latitude
+
+Longitude
+
+Start Date
+
+End Date
+
+Hourly Variables
+```
+
+Hourly variables requested include
+
+```text
+temperature_2m
+
+relative_humidity_2m
+
+precipitation
+
+wind_speed_10m
+```
+
+---
+
+## Step 5 — Request Historical Weather
+
+The notebook sends an HTTP request to the Open-Meteo Historical Archive API.
+
+The returned JSON contains hourly observations covering the requested date.
+
+The notebook automatically retries failed requests when temporary connection issues occur.
+
+---
+
+## Step 6 — Parse Hourly Weather
+
+The JSON response is parsed into a structured DataFrame.
+
+Hourly observations include
+
+```text
+Time
+
+Temperature
+
+Humidity
+
+Rainfall
+
+Wind Speed
+```
+
+---
+
+## Step 7 — Match Disaster Time
+
+A disaster rarely occurs exactly on an hourly timestamp.
+
+Therefore, the notebook identifies the weather observation whose timestamp is nearest to the disaster occurrence time.
+
+This ensures that the collected weather conditions closely represent the environmental conditions present during the disaster.
+
+---
+
+## Step 8 — Extract Required Variables
+
+Only four variables are retained.
+
+```text
+Temperature
+
+Humidity
+
+Rainfall
+
+Wind Speed
+```
+
+The remaining API response fields are discarded.
+
+---
+
+## Step 9 — Checkpointing
+
+The notebook supports automatic checkpointing.
+
+Already processed disaster events are detected using
+
+```text
+SourceEventID
+```
+
+When execution resumes after interruption, previously completed events are skipped automatically.
+
+Benefits include
+
+- Faster reruns
+- Crash recovery
+- Reduced API usage
+
+---
+
+## Step 10 — Final Validation
+
+The completed weather dataset is validated.
+
+Checks include
+
+- Missing values
+- Duplicate events
+- Numeric data types
+- Weather range validation
+
+The notebook also generates summary statistics describing the collected weather variables.
+
+---
+
+## Step 11 — Exploratory Visualization
+
+Several quality assurance plots are generated.
+
+These include
+
+### Temperature
+
+Line plot showing historical temperature values.
+
+### Rainfall
+
+Bar chart illustrating precipitation observations.
+
+### Relative Humidity
+
+Time-series visualization.
+
+### Wind Speed
+
+Time-series visualization.
+
+These plots help verify that the downloaded weather data appears realistic before it is merged into the machine learning dataset.
+
+---
+
+## Step 12 — Export Dataset
+
+The final weather dataset is saved as
+
+```text
+weather_useful_events.csv
+```
+
+---
+
+# Output File
+
+```text
+weather_useful_events.csv
+```
+
+---
+
+# Output Columns
+
+The generated dataset contains
+
+```text
+SourceEventID
+
+Latitude
+
+Longitude
+
+EventTime
+
+WeatherTime
+
+Temperature
+
+Humidity
+
+Rainfall
+
+WindSpeed
+```
+
+---
+
+# Number of Records
+
+One weather record is generated for every useful disaster event.
+
+Dataset size
+
+```text
+≈ 2,374 weather observations
+```
+
+(one record corresponding to each filtered disaster event.)
+
+---
+
+# Validation Performed
+
+The notebook performs multiple validation steps before exporting.
+
+These include
+
+✓ Input dataset validation
+
+✓ Coordinate validation
+
+✓ Timestamp validation
+
+✓ Missing value detection
+
+✓ Duplicate event detection
+
+✓ Numeric type validation
+
+✓ Weather range verification
+
+✓ Checkpoint verification
+
+---
+
+# Generated Visualizations
+
+The notebook creates exploratory plots for
+
+```text
+Temperature
+
+Humidity
+
+Rainfall
+
+Wind Speed
+```
+
+These plots are intended for quality assurance rather than model training.
+
+---
+
+# Output Usage
+
+The generated weather dataset is consumed by
+
+```text
+Data_Preprocessing.ipynb
+```
+
+where it is merged with
+
+- Disaster events
+- Population exposure
+- Infrastructure information
+
+to produce the final machine learning dataset.
+
+---
+
+# Role in the Overall Pipeline
+
+```text
+USGS Earthquake Data
+
+            │
+
+GDACS Disaster Data
+
+            │
+
+Useful Disaster Events
+
+            │
+
+            ▼
+
+OpenMeteo_API.ipynb
+
+            │
+
+            ▼
+
+weather_useful_events.csv
+
+            │
+
+            ▼
+
+Data_Preprocessing.ipynb
+
+            │
+
+            ▼
+
+Final Disaster Dataset
+
+            │
+
+            ▼
+
+Regression Model Training
+```
+
+---
+
+# Summary
+
+The OpenMeteo_API notebook is responsible for enriching every disaster event with historical environmental conditions.
+
+By retrieving weather observations specific to the disaster location and occurrence time, the notebook provides valuable meteorological features—including temperature, humidity, rainfall, and wind speed—that improve the predictive capability of the disaster impact model.
+
+The notebook also incorporates robust validation, automatic checkpointing, visualization, and export functionality, making it a reliable component of the overall data engineering pipeline.
+
+---
+
+# 2.6 Extract_Infrastructure.ipynb
+
+## Objective
+
+The objective of this notebook is to build a nationwide infrastructure database from OpenStreetMap (OSM) that can later be used to enrich every disaster event with nearby critical infrastructure information.
+
+Instead of querying the OpenStreetMap Overpass API for every disaster event (which is slow, rate-limited, and unreliable for thousands of requests), this notebook performs a one-time extraction from downloaded regional OSM extracts. The extracted infrastructure is stored locally and reused throughout the project.
+
+This offline approach significantly improves scalability, reproducibility, and processing speed.
+
+---
+
+# Position in Project Workflow
+
+```text
+Regional OpenStreetMap (.osm.pbf)
+
+            │
+
+            ▼
+
+Extract_Infrastructure.ipynb
+
+            │
+
+            ▼
+
+Critical Infrastructure Extraction
+
+            │
+
+            ▼
+
+india_infrastructure.parquet
+
+            │
+
+            ▼
+
+Query_Infrastructure.ipynb
+
+            │
+
+            ▼
+
+Infrastructure Features
+for Every Disaster Event
+```
+
+---
+
+# Motivation
+
+Initially, the project attempted to retrieve infrastructure information directly from the OpenStreetMap Overpass API for every disaster event.
+
+This approach resulted in multiple issues:
+
+- API timeout errors
+- Request rate limiting
+- Long execution times
+- Connection failures
+- Poor scalability for thousands of events
+
+To overcome these limitations, the workflow was redesigned to use offline OpenStreetMap extracts downloaded from Geofabrik.
+
+Infrastructure is extracted only once and stored locally for repeated use.
+
+---
+
+# Data Source
+
+Provider
+
+```text
+Geofabrik OpenStreetMap Downloads
+```
+
+Coverage
+
+```text
+India
+```
+
+Data Format
+
+```text
+OpenStreetMap PBF (.osm.pbf)
+```
+
+---
+
+# Regional Dataset Organization
+
+Instead of processing the complete India extract at once, the dataset is divided into six geographical regions.
+
+The notebook processes the following regional extracts:
+
+```text
+central-zone-260710.osm.pbf
+
+eastern-zone-260710.osm.pbf
+
+north-eastern-zone-260710.osm.pbf
+
+northern-zone-260710.osm.pbf
+
+southern-zone-260710.osm.pbf
+
+western-zone-260710.osm.pbf
+```
+
+Processing the country in smaller regional files reduces memory consumption and improves execution stability.
+
+---
+
+# Input Files
+
+The notebook receives the following inputs.
+
+## Regional OpenStreetMap Extracts
+
+```text
+6 × .osm.pbf files
+```
+
+located inside
+
+```text
+datasets/osm_regions/
+```
+
+---
+
+# Infrastructure Categories Extracted
+
+Only infrastructure directly relevant to disaster response is retained.
+
+The notebook extracts
+
+```text
+Hospitals
+
+Clinics
+
+Schools
+
+Fire Stations
+```
+
+using the OpenStreetMap
+
+```text
+amenity
+```
+
+tag.
+
+Other infrastructure types are ignored to reduce processing time and storage requirements.
+
+---
+
+# Processing Workflow
+
+```text
+Regional OSM Files
+
+        │
+
+        ▼
+
+Load One Region
+
+        │
+
+        ▼
+
+Extract Amenities
+
+        │
+
+        ▼
+
+Filter Required Categories
+
+        │
+
+        ▼
+
+Standardize Columns
+
+        │
+
+        ▼
+
+Append Region Name
+
+        │
+
+        ▼
+
+Merge with Previous Regions
+
+        │
+
+        ▼
+
+Repeat for All Six Regions
+
+        │
+
+        ▼
+
+Remove Invalid Records
+
+        │
+
+        ▼
+
+Export Parquet Dataset
+```
+
+---
+
+# Detailed Processing Steps
+
+## Step 1 — Locate Regional OSM Files
+
+The notebook scans the project directory for all downloaded regional OpenStreetMap extracts.
+
+Each file is processed independently.
+
+---
+
+## Step 2 — Load One Region
+
+Each regional PBF file is loaded individually using Pyrosm.
+
+Processing one region at a time minimizes memory usage compared to loading the entire country simultaneously.
+
+---
+
+## Step 3 — Read Amenity Layer
+
+The notebook extracts only the OpenStreetMap amenity layer.
+
+Instead of importing every OpenStreetMap object, only features containing the required amenity tags are parsed.
+
+---
+
+## Step 4 — Apply Infrastructure Filter
+
+Only the following amenities are retained.
+
+```text
+hospital
+
+clinic
+
+school
+
+fire_station
+```
+
+Every other OpenStreetMap object is discarded immediately.
+
+This substantially reduces processing time and memory consumption.
+
+---
+
+## Step 5 — Standardize Attributes
+
+Only the required attributes are preserved.
+
+The resulting dataset contains
+
+```text
+Amenity Type
+
+Infrastructure Name
+
+Geometry
+```
+
+Additional OpenStreetMap metadata such as tags, identifiers, version history, and edit information are removed.
+
+---
+
+## Step 6 — Add Region Identifier
+
+Each extracted feature receives an additional column recording the source regional extract.
+
+Example
+
+```text
+RegionFile
+
+central-zone-260710.osm.pbf
+```
+
+This information assists in debugging and validating regional extraction.
+
+---
+
+## Step 7 — Merge Regional Datasets
+
+After processing a regional file, the extracted infrastructure is appended to a master GeoDataFrame.
+
+The process repeats until all six regional extracts have been processed.
+
+---
+
+## Step 8 — Remove Invalid Features
+
+The merged dataset undergoes quality validation.
+
+Invalid records removed include
+
+- Missing geometry
+- Empty geometries
+- Invalid coordinate locations
+- Missing amenity category
+
+---
+
+## Step 9 — Reset Index
+
+After merging all regions, duplicate indexing is removed.
+
+A clean sequential index is generated.
+
+---
+
+## Step 10 — Export Infrastructure Dataset
+
+The final GeoDataFrame is exported as
+
+```text
+india_infrastructure.parquet
+```
+
+This file becomes the permanent infrastructure database used by the remaining notebooks.
+
+---
+
+# Output File
+
+```text
+india_infrastructure.parquet
+```
+
+---
+
+# Output Columns
+
+The exported dataset contains
+
+```text
+amenity
+
+name
+
+geometry
+
+RegionFile
+```
+
+where
+
+**amenity**
+
+```text
+Infrastructure category
+```
+
+**name**
+
+```text
+OpenStreetMap object name
+```
+
+**geometry**
+
+```text
+Latitude and longitude of the infrastructure
+```
+
+**RegionFile**
+
+```text
+Regional extract from which the feature originated
+```
+
+---
+
+# Dataset Statistics
+
+The final extracted infrastructure database contains
+
+```text
+116,701 infrastructure locations
+```
+
+Category-wise distribution
+
+| Infrastructure | Count |
+|---------------|-------:|
+| Hospitals | 55,605 |
+| Schools | 37,815 |
+| Clinics | 22,553 |
+| Fire Stations | 728 |
+
+Total
+
+```text
+116,701 records
+```
+
+---
+
+# Coordinate Reference System
+
+The infrastructure dataset is stored using
+
+```text
+EPSG:4326
+```
+
+This coordinate system is later converted to a projected CRS during nearest-neighbour calculations in the next notebook.
+
+---
+
+# Validation Performed
+
+The notebook performs several validation checks before exporting.
+
+These include
+
+✓ Successful loading of all six regional files
+
+✓ Valid geometry verification
+
+✓ Missing geometry detection
+
+✓ Amenity category validation
+
+✓ Duplicate removal (if present)
+
+✓ Output file integrity verification
+
+✓ Record count verification
+
+---
+
+# Advantages of Offline Extraction
+
+Compared with querying the OpenStreetMap API directly, this approach provides
+
+- No API rate limits
+- No internet dependency after download
+- Faster repeated execution
+- Reproducible results
+- Stable processing for thousands of disaster events
+- Scalable nationwide infrastructure analysis
+
+---
+
+# Output Usage
+
+The generated infrastructure database is consumed by
+
+```text
+Query_Infrastructure.ipynb
+```
+
+where spatial nearest-neighbour searches are performed to calculate
+
+- Nearest hospital distance
+- Nearest clinic distance
+- Nearest school distance
+- Nearest fire station distance
+- Infrastructure counts surrounding each disaster event
+
+---
+
+# Role in the Overall Pipeline
+
+```text
+Regional OSM Extracts
+
+        │
+
+        ▼
+
+Extract_Infrastructure.ipynb
+
+        │
+
+        ▼
+
+india_infrastructure.parquet
+
+        │
+
+        ▼
+
+Query_Infrastructure.ipynb
+
+        │
+
+        ▼
+
+Infrastructure Features
+
+        │
+
+        ▼
+
+Final Machine Learning Dataset
+```
+
+---
+
+# Summary
+
+The **Extract_Infrastructure** notebook is responsible for constructing a reusable nationwide infrastructure database from offline OpenStreetMap regional extracts. By extracting only hospitals, clinics, schools, and fire stations, the notebook reduces storage requirements while retaining infrastructure that is directly relevant to disaster response and resource allocation. The resulting `india_infrastructure.parquet` dataset serves as the foundation for all subsequent geospatial infrastructure analysis in the project.
+
+---
+
+# 2.7 Query_Infrastructure.ipynb
+
+## Objective
+
+The purpose of this notebook is to spatially enrich every disaster event with critical infrastructure information extracted from OpenStreetMap.
+
+Unlike the previous notebook, which focuses on downloading and storing infrastructure data, this notebook performs spatial analysis to determine the availability and accessibility of infrastructure around every disaster location.
+
+Using efficient nearest-neighbour search techniques, the notebook computes the distance to the nearest emergency facilities and counts the number of facilities within the disaster impact radius.
+
+The generated infrastructure features become important predictors for the disaster impact regression model because they describe the emergency response capability surrounding each disaster event.
+
+---
+
+# Position in Project Workflow
+
+```text
+OSM Regional Extracts
+
+        │
+
+        ▼
+
+Extract_Infrastructure.ipynb
+
+        │
+
+        ▼
+
+india_infrastructure.parquet
+
+        │
+
+        ▼
+
+Query_Infrastructure.ipynb
+
+        │
+
+        ▼
+
+event_infrastructure_summary.csv
+
+        │
+
+        ▼
+
+Merge_Infrastructure.ipynb
+
+        │
+
+        ▼
+
+final_disaster_dataset_with_infrastructure.csv
+```
+
+---
+
+# Objective of Spatial Analysis
+
+Emergency response is influenced not only by disaster characteristics but also by the surrounding infrastructure.
+
+This notebook quantifies infrastructure accessibility by calculating
+
+- Distance to the nearest hospital
+- Number of hospitals within 25 km
+- Distance to the nearest clinic
+- Number of clinics within 25 km
+- Distance to the nearest school
+- Number of schools within 25 km
+- Distance to the nearest fire station
+- Number of fire stations within 25 km
+
+These variables provide an estimate of healthcare accessibility, emergency response capability, and potential shelter availability.
+
+---
+
+# Input Files
+
+The notebook consumes two datasets.
+
+## Disaster Dataset
+
+```text
+final_disaster_dataset.csv
+```
+
+Contains
+
+- SourceEventID
+- Latitude
+- Longitude
+- Disaster information
+- Weather variables
+- Population variables
+
+---
+
+## Infrastructure Dataset
+
+```text
+india_infrastructure.parquet
+```
+
+Generated by
+
+```text
+OSM_Infrastructure_Extraction.ipynb
+```
+
+Contains
+
+- Hospitals
+- Clinics
+- Schools
+- Fire Stations
+
+represented as geographic point geometries.
+
+---
+
+# Input Statistics
+
+Approximate dataset sizes
+
+| Dataset | Records |
+|----------|---------:|
+| Disaster Events | 2,374 |
+| Infrastructure Locations | 116,701 |
+
+---
+
+# Infrastructure Categories Used
+
+Only four categories are analysed.
+
+```text
+Hospital
+
+Clinic
+
+School
+
+Fire Station
+```
+
+Each category is processed independently.
+
+---
+
+# Search Radius
+
+The notebook considers infrastructure located within
+
+```text
+25 km
+```
+
+around every disaster event.
+
+This radius approximates the immediate disaster response zone and provides a balance between local accessibility and regional service coverage.
+
+---
+
+# Processing Workflow
+
+```text
+Load Disaster Dataset
+
+        │
+
+        ▼
+
+Load Infrastructure Dataset
+
+        │
+
+        ▼
+
+Convert CRS
+
+        │
+
+        ▼
+
+Convert Geometry to Points
+
+        │
+
+        ▼
+
+Split by Infrastructure Type
+
+        │
+
+        ▼
+
+Build KD-Trees
+
+        │
+
+        ▼
+
+Iterate Through Disaster Events
+
+        │
+
+        ▼
+
+Nearest Neighbour Search
+
+        │
+
+        ▼
+
+Count Infrastructure Within 25 km
+
+        │
+
+        ▼
+
+Generate Infrastructure Features
+
+        │
+
+        ▼
+
+event_infrastructure_summary.csv
+```
+
+---
+
+# Detailed Processing Steps
+
+## Step 1 — Load Disaster Dataset
+
+The notebook loads the processed disaster dataset.
+
+Each record contains
+
+```text
+SourceEventID
+
+Latitude
+
+Longitude
+
+Population
+
+Weather Variables
+
+Impact Features
+```
+
+These records represent the disaster events that require infrastructure enrichment.
+
+---
+
+## Step 2 — Load Infrastructure Dataset
+
+The infrastructure database generated in the previous notebook is loaded.
+
+```text
+india_infrastructure.parquet
+```
+
+contains every extracted
+
+- Hospital
+- Clinic
+- School
+- Fire Station
+
+within India.
+
+---
+
+## Step 3 — Coordinate System Transformation
+
+For accurate distance calculations, both datasets are transformed from
+
+```text
+EPSG:4326
+```
+
+to
+
+```text
+EPSG:3857
+```
+
+which represents coordinates in metres.
+
+This allows Euclidean distance calculations to approximate real-world distances.
+
+---
+
+## Step 4 — Geometry Standardization
+
+Although infrastructure was previously converted into representative points, an additional validation step ensures that every geometry is a valid point.
+
+Invalid geometries are removed before spatial indexing.
+
+---
+
+## Step 5 — Infrastructure Classification
+
+The infrastructure dataset is divided into four independent GeoDataFrames.
+
+```text
+Hospitals
+
+Clinics
+
+Schools
+
+Fire Stations
+```
+
+Each dataset is processed separately.
+
+---
+
+## Step 6 — Build KD-Tree Spatial Indexes
+
+To improve computational efficiency, the notebook builds a SciPy KD-Tree for every infrastructure category.
+
+Four KD-Trees are created.
+
+```text
+Hospital KD-Tree
+
+Clinic KD-Tree
+
+School KD-Tree
+
+Fire Station KD-Tree
+```
+
+The KD-Tree stores the projected coordinates of every infrastructure location.
+
+---
+
+# Why KD-Tree?
+
+A naïve approach would compare every disaster event against every infrastructure location.
+
+Computational complexity
+
+```text
+O(N × M)
+```
+
+where
+
+```text
+N = Disaster Events
+
+M = Infrastructure Locations
+```
+
+With
+
+```text
+2,374 disasters
+
+116,701 infrastructure locations
+```
+
+this would require hundreds of millions of distance calculations.
+
+Instead, KD-Trees reduce nearest-neighbour searches to approximately
+
+```text
+O(log M)
+```
+
+per query, allowing the entire notebook to execute within seconds.
+
+---
+
+## Step 7 — Iterate Through Disaster Events
+
+The notebook processes every disaster event sequentially.
+
+For each event
+
+```text
+Latitude
+
+Longitude
+```
+
+are extracted from the projected GeoDataFrame.
+
+---
+
+## Step 8 — Nearest Infrastructure Search
+
+Using the corresponding KD-Tree, the notebook identifies
+
+```text
+Nearest Hospital
+
+Nearest Clinic
+
+Nearest School
+
+Nearest Fire Station
+```
+
+The Euclidean distance returned by the KD-Tree is converted into kilometres.
+
+---
+
+## Step 9 — Radius-Based Infrastructure Count
+
+After identifying the nearest facility, the notebook searches for all infrastructure locations within
+
+```text
+25 km
+```
+
+using
+
+```text
+query_ball_point()
+```
+
+The total number of nearby facilities is calculated independently for each infrastructure category.
+
+---
+
+## Step 10 — Generate Infrastructure Features
+
+For every disaster event, the notebook generates eight infrastructure variables.
+
+```text
+NearestHospitalDistanceKm
+
+HospitalCount25Km
+
+NearestClinicDistanceKm
+
+ClinicCount25Km
+
+NearestSchoolDistanceKm
+
+SchoolCount25Km
+
+NearestFireStationDistanceKm
+
+FireStationCount25Km
+```
+
+These features describe both accessibility and local infrastructure availability.
+
+---
+
+## Step 11 — Validation
+
+Several quality checks are performed before exporting.
+
+Validation includes
+
+✓ Successful KD-Tree construction
+
+✓ Geometry validation
+
+✓ Missing coordinate detection
+
+✓ Distance calculation verification
+
+✓ Infrastructure count verification
+
+✓ Duplicate SourceEventID detection
+
+✓ Dataset size verification
+
+The notebook also produces descriptive statistics for every generated feature to verify that the resulting distributions are reasonable.
+
+---
+
+## Step 12 — Export Dataset
+
+The generated infrastructure summary is exported as
+
+```text
+event_infrastructure_summary.csv
+```
+
+One record is produced for every disaster event.
+
+---
+
+# Output Dataset
+
+```text
+event_infrastructure_summary.csv
+```
+
+---
+
+# Output Schema
+
+| Column | Description |
+|---------|-------------|
+| SourceEventID | Unique disaster identifier |
+| NearestHospitalDistanceKm | Distance to nearest hospital |
+| HospitalCount25Km | Hospitals within 25 km |
+| NearestClinicDistanceKm | Distance to nearest clinic |
+| ClinicCount25Km | Clinics within 25 km |
+| NearestSchoolDistanceKm | Distance to nearest school |
+| SchoolCount25Km | Schools within 25 km |
+| NearestFireStationDistanceKm | Distance to nearest fire station |
+| FireStationCount25Km | Fire stations within 25 km |
+
+---
+
+# Generated Infrastructure Features
+
+The notebook produces
+
+## Healthcare Accessibility
+
+```text
+NearestHospitalDistanceKm
+
+HospitalCount25Km
+
+NearestClinicDistanceKm
+
+ClinicCount25Km
+```
+
+---
+
+## Shelter Availability
+
+```text
+NearestSchoolDistanceKm
+
+SchoolCount25Km
+```
+
+Schools often serve as temporary evacuation shelters during disaster response.
+
+---
+
+## Emergency Response Capacity
+
+```text
+NearestFireStationDistanceKm
+
+FireStationCount25Km
+```
+
+These variables estimate the availability of firefighting and rescue resources.
+
+---
+
+# Computational Performance
+
+Using KD-Tree indexing, the notebook processes
+
+```text
+2,374 disaster events
+```
+
+against
+
+```text
+116,701 infrastructure locations
+```
+
+efficiently without requiring repeated OpenStreetMap API requests.
+
+This significantly improves runtime compared to querying infrastructure individually for every disaster event.
+
+---
+
+# Advantages of This Approach
+
+Compared with the original online OSM workflow, this notebook provides
+
+- Offline execution
+- No dependency on Overpass API
+- No API rate limits
+- Fast nearest-neighbour queries
+- Scalable nationwide processing
+- Reproducible infrastructure features
+- Efficient memory utilization
+
+---
+
+# Role in Overall Pipeline
+
+```text
+Infrastructure Extraction
+
+        │
+
+        ▼
+
+india_infrastructure.parquet
+
+        │
+
+        ▼
+
+Query_Infrastructure.ipynb
+
+        │
+
+        ▼
+
+event_infrastructure_summary.csv
+
+        │
+
+        ▼
+
+Merge_Infrastructure.ipynb
+
+        │
+
+        ▼
+
+Final Machine Learning Dataset
+```
+
+---
+
+# Summary
+
+The **Query_Infrastructure** notebook transforms raw infrastructure locations into meaningful spatial features for every disaster event. By leveraging KD-Tree spatial indexing, it efficiently computes nearest-neighbour distances and infrastructure counts within a 25 km radius for hospitals, clinics, schools, and fire stations. The resulting infrastructure summary dataset provides essential indicators of emergency response capability and accessibility, forming a critical component of the final machine learning feature set used for disaster impact prediction.
+
+---
+
+# 2.8 Merge_Infrastructure.ipynb
+
+## Objective
+
+The objective of this notebook is to integrate the infrastructure features generated in the previous spatial analysis stage with the processed disaster dataset.
+
+This notebook performs the final merge between disaster information and infrastructure information using the unique disaster event identifier.
+
+The merged dataset becomes the complete machine learning dataset used for disaster impact prediction.
+
+Unlike previous notebooks that generate intermediate datasets, this notebook creates the final feature-rich dataset containing disaster characteristics, weather conditions, population information, and infrastructure accessibility.
+
+---
+
+# Position in Project Workflow
+
+```text
+USGS_API.ipynb
+          │
+          ▼
+Earthquake Dataset
+
+GDACS_API.ipynb
+          │
+          ▼
+Multi-disaster Dataset
+
+OpenMeteo_API.ipynb
+          │
+          ▼
+Historical Weather
+
+WorldPop_API.ipynb
+          │
+          ▼
+Population Exposure
+
+Query_Infrastructure.ipynb
+          │
+          ▼
+Infrastructure Summary
+
+                │
+                ▼
+
+Merge_Infrastructure.ipynb
+
+                │
+                ▼
+
+final_disaster_dataset.csv
+
+                │
+                ▼
+
+Impact_Assessment.ipynb
+```
+
+---
+
+# Purpose
+
+Previous notebooks independently generated
+
+- Disaster information
+- Weather variables
+- Population information
+- Infrastructure accessibility
+
+However, machine learning requires all predictor variables to exist within a single tabular dataset.
+
+This notebook combines these independent datasets into one unified machine learning dataset.
+
+---
+
+# Input Files
+
+The notebook reads two datasets.
+
+## Input 1
+
+```text
+final_disaster_dataset.csv
+```
+
+Generated after
+
+```text
+USGS
+
+GDACS
+
+OpenMeteo
+
+WorldPop
+
+Data_Preprocessing
+```
+
+Contains
+
+- Disaster attributes
+- Weather variables
+- Population variables
+
+---
+
+## Input 2
+
+```text
+event_infrastructure_summary.csv
+```
+
+Generated by
+
+```text
+Query_Infrastructure.ipynb
+```
+
+Contains
+
+- Hospital accessibility
+- Clinic accessibility
+- School accessibility
+- Fire station accessibility
+
+---
+
+# Input Statistics
+
+Approximate size
+
+| Dataset | Rows |
+|----------|------:|
+| Disaster Dataset | 2,374 |
+| Infrastructure Summary | 2,374 |
+
+Both datasets contain one record for every disaster event.
+
+---
+
+# Primary Merge Key
+
+The merge operation uses
+
+```text
+SourceEventID
+```
+
+This identifier uniquely represents every disaster event collected throughout the pipeline.
+
+Using a unique identifier guarantees that infrastructure information is attached to the correct disaster event.
+
+---
+
+# Processing Workflow
+
+```text
+Load Disaster Dataset
+
+        │
+
+        ▼
+
+Load Infrastructure Dataset
+
+        │
+
+        ▼
+
+Validate Event IDs
+
+        │
+
+        ▼
+
+Merge on SourceEventID
+
+        │
+
+        ▼
+
+Check Missing Infrastructure
+
+        │
+
+        ▼
+
+Validate Row Count
+
+        │
+
+        ▼
+
+Export Final Dataset
+```
+
+---
+
+# Detailed Processing Steps
+
+## Step 1 — Load Disaster Dataset
+
+The notebook loads
+
+```text
+final_disaster_dataset.csv
+```
+
+The dataset already contains
+
+- Disaster type
+- Magnitude
+- Depth
+- Weather
+- Population
+- Population Density
+- Severity
+- ImpactScore
+
+---
+
+## Step 2 — Load Infrastructure Summary
+
+The notebook loads
+
+```text
+event_infrastructure_summary.csv
+```
+
+This dataset contains spatial infrastructure features computed using KD-Tree nearest-neighbour searches.
+
+---
+
+## Step 3 — Verify Dataset Integrity
+
+Before merging, several validation checks are performed.
+
+The notebook verifies
+
+✓ SourceEventID exists
+
+✓ No duplicated event IDs
+
+✓ Equal data types
+
+✓ Expected number of rows
+
+---
+
+## Step 4 — Merge Datasets
+
+A left merge is performed using
+
+```text
+SourceEventID
+```
+
+Workflow
+
+```text
+Disaster Dataset
+
+        +
+
+Infrastructure Dataset
+
+        │
+
+        ▼
+
+Merged Dataset
+```
+
+Every disaster record receives its corresponding infrastructure features.
+
+---
+
+## Step 5 — Preserve Disaster Records
+
+A left join is used to guarantee that every disaster event remains in the dataset.
+
+Even if infrastructure information is unavailable for a particular disaster, the disaster event is retained.
+
+---
+
+## Step 6 — Missing Infrastructure Validation
+
+After merging, the notebook checks
+
+```text
+Hospital Columns
+
+Clinic Columns
+
+School Columns
+
+Fire Station Columns
+```
+
+for missing values.
+
+If any missing values exist, they are reported for further inspection.
+
+---
+
+## Step 7 — Duplicate Validation
+
+The notebook verifies
+
+```text
+SourceEventID
+```
+
+remains unique after merging.
+
+Duplicate disaster records would indicate an incorrect merge.
+
+---
+
+## Step 8 — Dataset Dimension Verification
+
+The notebook confirms
+
+- Row count remains unchanged
+
+- No disaster event is lost
+
+- Infrastructure columns were successfully added
+
+---
+
+## Step 9 — Final Dataset Inspection
+
+The notebook displays
+
+```text
+head()
+
+tail()
+
+shape
+
+columns
+
+info()
+
+describe()
+```
+
+to verify the merged dataset.
+
+---
+
+## Step 10 — Export Dataset
+
+The merged dataset is exported as
+
+```text
+final_disaster_dataset.csv
+```
+
+This becomes the primary dataset used throughout model development.
+
+---
+
+# Output Dataset
+
+```text
+final_disaster_dataset.csv
+```
+
+---
+
+# Output Features
+
+The final dataset contains information from all previous notebooks.
+
+## Disaster Features
+
+```text
+SourceEventID
+
+DisasterType
+
+Magnitude
+
+Depth
+
+Latitude
+
+Longitude
+
+Time
+```
+
+---
+
+## Weather Features
+
+```text
+Temperature
+
+Humidity
+
+Rainfall
+
+WindSpeed
+```
+
+---
+
+## Population Features
+
+```text
+Population
+
+PopulationDensity
+```
+
+---
+
+## Infrastructure Features
+
+```text
+NearestHospitalDistanceKm
+
+HospitalCount25Km
+
+NearestClinicDistanceKm
+
+ClinicCount25Km
+
+NearestSchoolDistanceKm
+
+SchoolCount25Km
+
+NearestFireStationDistanceKm
+
+FireStationCount25Km
+```
+
+---
+
+## Target Variables
+
+```text
+Severity
+
+ImpactScore
+```
+
+---
+
+# Total Features
+
+The exported dataset contains
+
+```text
+Disaster Information
+
++
+
+Weather Variables
+
++
+
+Population Variables
+
++
+
+Infrastructure Variables
+
++
+
+Target Variables
+```
+
+forming the complete machine learning dataset.
+
+---
+
+# Validation Performed
+
+The notebook performs
+
+✓ SourceEventID validation
+
+✓ Duplicate detection
+
+✓ Missing value detection
+
+✓ Row count verification
+
+✓ Column verification
+
+✓ Successful merge verification
+
+✓ Dataset export verification
+
+---
+
+# Final Dataset Usage
+
+The generated dataset becomes the direct input for
+
+```text
+Impact_Assessment.ipynb
+```
+
+where regression models are trained to predict
+
+```text
+ImpactScore
+```
+
+using all engineered features.
+
+---
+
+# Advantages of Separate Merge Notebook
+
+Separating the merge process into an independent notebook provides several advantages.
+
+- Modular workflow
+- Easier debugging
+- Independent infrastructure updates
+- Independent disaster dataset updates
+- Faster experimentation
+- Improved reproducibility
+- Cleaner pipeline organization
+
+Instead of recomputing infrastructure every time, the infrastructure summary can simply be regenerated and merged again.
+
+---
+
+# Complete Pipeline
+
+```text
+USGS_API.ipynb
+        │
+        ▼
+Earthquake Data
+
+GDACS_API.ipynb
+        │
+        ▼
+Multi-disaster Data
+
+Data_Preprocessing.ipynb
+        │
+        ▼
+Filtered Disaster Dataset
+
+OpenMeteo_API.ipynb
+        │
+        ▼
+Weather Features
+
+WorldPop_API.ipynb
+        │
+        ▼
+Population Features
+
+OSM_Infrastructure_Extraction.ipynb
+        │
+        ▼
+india_infrastructure.parquet
+
+Query_Infrastructure.ipynb
+        │
+        ▼
+event_infrastructure_summary.csv
+
+Merge_Infrastructure.ipynb
+        │
+        ▼
+final_disaster_dataset.csv
+
+Impact_Assessment.ipynb
+```
+
+---
+
+# Summary
+
+The **Merge_Infrastructure** notebook is the final data integration stage of the preprocessing pipeline. It combines the processed disaster dataset with the infrastructure summary generated through spatial analysis, producing a single feature-rich dataset ready for machine learning. The resulting `final_disaster_dataset.csv` contains disaster characteristics, historical weather, population exposure, and infrastructure accessibility for every disaster event, providing the complete set of predictor variables required for ImpactScore regression modelling.
+
+---
+
+# 2.9 Feature_Engineering.ipynb
+
+## Objective
+
+The purpose of this notebook is to transform the cleaned disaster dataset into a machine-learning-ready dataset by generating additional informative features from the existing variables.
+
+Raw variables collected from multiple sources often represent similar concepts in different forms. Feature engineering combines these variables into more meaningful numerical representations that better capture the overall disaster situation.
+
+Rather than directly using every raw feature independently, this notebook derives higher-level indicators such as overall weather severity and infrastructure accessibility, allowing regression models to learn more effectively.
+
+---
+
+# Position in Project Workflow
+
+```text
+USGS_API.ipynb
+
+        │
+
+GDACS_API.ipynb
+
+        │
+
+OpenMeteo_API.ipynb
+
+        │
+
+WorldPop_API.ipynb
+
+        │
+
+Merge_Infrastructure.ipynb
+
+        │
+
+        ▼
+
+final_disaster_dataset.csv
+
+        │
+
+        ▼
+
+Feature_Engineering.ipynb
+
+        │
+
+        ▼
+
+engineered_disaster_dataset.csv
+
+        │
+
+        ▼
+
+Impact_Assessment.ipynb
+```
+
+---
+
+# Objective of Feature Engineering
+
+Machine learning models generally perform better when important relationships between variables are explicitly represented.
+
+Instead of allowing the model to discover these relationships entirely on its own, engineered features summarize multiple related variables into a single informative score.
+
+This notebook creates two primary engineered features:
+
+- WeatherScore
+- InfrastructureScore
+
+These features provide compact representations of environmental conditions and emergency response capability.
+
+---
+
+# Input Dataset
+
+```text
+final_disaster_dataset.csv
+```
+
+Generated from
+
+```text
+Merge_Infrastructure.ipynb
+```
+
+The dataset contains
+
+- Disaster information
+- Weather variables
+- Population variables
+- Infrastructure variables
+- ImpactScore
+- Severity
+
+---
+
+# Input Variables Used
+
+## Weather Variables
+
+```text
+Temperature
+
+Humidity
+
+Rainfall
+```
+
+---
+
+## Infrastructure Distance Variables
+
+```text
+NearestHospitalDistanceKm
+
+NearestClinicDistanceKm
+
+NearestSchoolDistanceKm
+
+NearestFireStationDistanceKm
+```
+
+---
+
+## Infrastructure Count Variables
+
+```text
+HospitalCount25Km
+
+ClinicCount25Km
+
+SchoolCount25Km
+
+FireStationCount25Km
+```
+
+---
+
+# Processing Workflow
+
+```text
+Load Final Dataset
+
+        │
+
+        ▼
+
+Normalize Weather Variables
+
+        │
+
+        ▼
+
+Create WeatherScore
+
+        │
+
+        ▼
+
+Normalize Infrastructure Distances
+
+        │
+
+        ▼
+
+Normalize Infrastructure Counts
+
+        │
+
+        ▼
+
+Create InfrastructureScore
+
+        │
+
+        ▼
+
+Validate Engineered Features
+
+        │
+
+        ▼
+
+Export Engineered Dataset
+```
+
+---
+
+# Detailed Processing Steps
+
+## Step 1 — Load Final Dataset
+
+The notebook loads
+
+```text
+final_disaster_dataset.csv
+```
+
+containing approximately
+
+```text
+2,374 disaster events
+```
+
+Each row corresponds to one disaster event with all collected attributes.
+
+---
+
+## Step 2 — Normalize Weather Variables
+
+Weather variables have different numerical ranges.
+
+For example
+
+```text
+Temperature
+
+Humidity
+
+Rainfall
+```
+
+cannot be directly averaged because each variable has different units and scales.
+
+Therefore, Min-Max Normalization is applied.
+
+Normalization transforms each feature into the range
+
+```text
+0 → 1
+```
+
+using
+
+\[
+x'=\frac{x-x_{min}}{x_{max}-x_{min}}
+\]
+
+This ensures that no weather variable dominates the engineered score.
+
+---
+
+## Step 3 — Generate WeatherScore
+
+After normalization, the notebook computes
+
+```text
+WeatherScore
+```
+
+using
+
+\[
+WeatherScore=
+\frac{
+Temperature+
+Humidity+
+Rainfall
+}{3}
+\]
+
+The resulting feature summarizes the overall environmental condition surrounding each disaster.
+
+Higher values indicate more severe weather conditions.
+
+---
+
+# WeatherScore Interpretation
+
+Higher values generally correspond to
+
+- High rainfall
+- High humidity
+- Extreme temperature conditions
+
+Lower values indicate relatively mild weather.
+
+---
+
+## Step 4 — Normalize Infrastructure Distances
+
+Distance variables are normalized independently.
+
+Variables
+
+```text
+NearestHospitalDistanceKm
+
+NearestClinicDistanceKm
+
+NearestSchoolDistanceKm
+
+NearestFireStationDistanceKm
+```
+
+are scaled into
+
+```text
+0 → 1
+```
+
+using Min-Max Scaling.
+
+---
+
+## Step 5 — Normalize Infrastructure Counts
+
+Similarly,
+
+```text
+HospitalCount25Km
+
+ClinicCount25Km
+
+SchoolCount25Km
+
+FireStationCount25Km
+```
+
+are normalized.
+
+This prevents categories with larger numerical counts from dominating the engineered feature.
+
+---
+
+## Step 6 — Generate InfrastructureScore
+
+InfrastructureScore combines
+
+Average Normalized Distance
+
+and
+
+Average Normalized Infrastructure Count
+
+using
+
+\[
+InfrastructureScore=
+\frac{
+AverageDistance+
+AverageCount
+}{2}
+\]
+
+where
+
+AverageDistance
+
+is computed from
+
+```text
+NearestHospitalDistanceKm
+
+NearestClinicDistanceKm
+
+NearestSchoolDistanceKm
+
+NearestFireStationDistanceKm
+```
+
+and
+
+AverageCount
+
+is computed from
+
+```text
+HospitalCount25Km
+
+ClinicCount25Km
+
+SchoolCount25Km
+
+FireStationCount25Km
+```
+
+---
+
+# Interpretation
+
+InfrastructureScore summarizes the accessibility and availability of emergency facilities surrounding a disaster.
+
+It combines
+
+- proximity to emergency infrastructure
+
+and
+
+- local infrastructure density
+
+into one numerical feature.
+
+---
+
+# Why Normalize?
+
+Without normalization
+
+Example
+
+```text
+Nearest Hospital
+
+150 km
+
+Hospital Count
+
+12
+```
+
+The distance variable would dominate due to its larger numerical magnitude.
+
+Normalization ensures equal contribution from every feature.
+
+---
+
+# Validation
+
+After generating engineered features, the notebook performs
+
+```text
+describe()
+```
+
+for
+
+```text
+WeatherScore
+
+InfrastructureScore
+```
+
+This confirms
+
+✓ Valid ranges
+
+✓ No missing values
+
+✓ Reasonable distributions
+
+---
+
+# Output Dataset
+
+The engineered dataset is exported as
+
+```text
+engineered_disaster_dataset.csv
+```
+
+---
+
+# Newly Generated Features
+
+| Feature | Description |
+|----------|-------------|
+| WeatherScore | Combined weather severity indicator |
+| InfrastructureScore | Combined infrastructure accessibility indicator |
+
+---
+
+# Final Dataset Contents
+
+The exported dataset contains
+
+Original Disaster Features
+
++
+
+Weather Variables
+
++
+
+Population Variables
+
++
+
+Infrastructure Variables
+
++
+
+WeatherScore
+
++
+
+InfrastructureScore
+
++
+
+Target Variables
+
+---
+
+# Advantages
+
+Feature engineering provides
+
+- Reduced feature redundancy
+
+- Better numerical stability
+
+- Faster model convergence
+
+- Improved interpretability
+
+- Compact representation of environmental conditions
+
+- Compact representation of infrastructure accessibility
+
+---
+
+# Computational Complexity
+
+The notebook performs
+
+- Min-Max Scaling
+
+- Column-wise averaging
+
+These are vectorized Pandas and Scikit-learn operations with linear complexity
+
+```text
+O(N)
+```
+
+where
+
+```text
+N = Number of disaster events
+```
+
+making execution nearly instantaneous.
+
+---
+
+# Output Usage
+
+The generated dataset becomes the direct input to
+
+```text
+Impact_Assessment.ipynb
+```
+
+where regression models learn the relationship between engineered features and disaster impact.
+
+---
+
+# Role in Overall Pipeline
+
+```text
+Merge_Infrastructure.ipynb
+
+        │
+
+        ▼
+
+final_disaster_dataset.csv
+
+        │
+
+        ▼
+
+Feature_Engineering.ipynb
+
+        │
+
+        ▼
+
+engineered_disaster_dataset.csv
+
+        │
+
+        ▼
+
+Impact_Assessment.ipynb
+```
+
+---
+
+# Summary
+
+The **Feature_Engineering** notebook enhances the merged disaster dataset by creating higher-level predictors from existing variables. Weather-related attributes are combined into a **WeatherScore**, while infrastructure proximity and availability are summarized through an **InfrastructureScore** after Min-Max normalization. These engineered features improve the quality of the machine learning input data, reduce feature redundancy, and provide more meaningful representations of environmental severity and emergency response capability for disaster impact prediction.
+
+---
+
+# 2.10 ImpactScore_Regression_Model.ipynb
+
+## Objective
+
+The **ImpactScore_Regression_Model** notebook represents the final stage of the machine learning pipeline. Its objective is to train, evaluate, and compare multiple regression algorithms capable of predicting the **ImpactScore** of a disaster using the engineered dataset created throughout the previous stages of the project.
+
+Unlike the earlier notebooks, which focus on data acquisition, preprocessing, geospatial analysis, and feature engineering, this notebook transforms the prepared dataset into a predictive model that can estimate disaster impact for previously unseen events.
+
+The trained model forms the foundation for the future **AI-Based Disaster Response Management System**, where predicted impact scores will guide emergency resource allocation, relief planning, and decision support. This follows the intended project workflow of using disaster characteristics, weather, population, and infrastructure to estimate disaster impact and subsequently support resource planning. 
+
+---
+
+# Position in Project Workflow
+
+```text
+USGS_API.ipynb
+
+        │
+
+GDACS_API.ipynb
+
+        │
+
+WorldPop_API.ipynb
+
+        │
+
+OpenMeteo_API.ipynb
+
+        │
+
+OSM_Infrastructure_Extraction.ipynb
+
+        │
+
+Query_Infrastructure.ipynb
+
+        │
+
+Merge_Infrastructure.ipynb
+
+        │
+
+Feature_Engineering.ipynb
+
+        │
+
+        ▼
+
+engineered_disaster_dataset.csv
+
+        │
+
+        ▼
+
+ImpactScore_Regression_Model.ipynb
+
+        │
+
+        ▼
+
+Trained Regression Model (.pkl)
+
+        │
+
+        ▼
+
+Future Resource Allocation System
+```
+
+---
+
+# Objective of Regression Modeling
+
+The purpose of regression modeling is to estimate the expected disaster impact using historical observations.
+
+Instead of manually estimating disaster severity every time a new disaster occurs, the trained model learns the relationship between disaster characteristics and the calculated ImpactScore.
+
+After deployment, only the input features need to be supplied, and the model predicts the expected impact automatically.
+
+---
+
+# Machine Learning Problem
+
+Problem Type
+
+```text
+Supervised Machine Learning
+```
+
+Learning Category
+
+```text
+Regression
+```
+
+Prediction Target
+
+```text
+ImpactScore
+```
+
+---
+
+# Input Dataset
+
+The notebook reads
+
+```text
+engineered_disaster_dataset.csv
+```
+
+generated by
+
+```text
+Feature_Engineering.ipynb
+```
+
+This dataset already contains
+
+- Disaster information
+- Weather variables
+- Population variables
+- Infrastructure variables
+- Engineered features
+- Target variable
+
+---
+
+# Input Features
+
+The regression model uses multiple predictor variables describing different aspects of each disaster.
+
+These include
+
+## Disaster Features
+
+```text
+DisasterType
+
+Magnitude
+
+Depth
+
+Latitude
+
+Longitude
+```
+
+---
+
+## Weather Features
+
+```text
+Temperature
+
+Humidity
+
+Rainfall
+
+WindSpeed
+
+WeatherScore
+```
+
+---
+
+## Population Features
+
+```text
+Population
+
+PopulationDensity
+```
+
+---
+
+## Infrastructure Features
+
+```text
+NearestHospitalDistanceKm
+
+HospitalCount25Km
+
+NearestClinicDistanceKm
+
+ClinicCount25Km
+
+NearestSchoolDistanceKm
+
+SchoolCount25Km
+
+NearestFireStationDistanceKm
+
+FireStationCount25Km
+
+InfrastructureScore
+```
+
+---
+
+## Target Variable
+
+```text
+ImpactScore
+```
+
+This numerical score represents the estimated severity and overall impact of a disaster event.
+
+---
+
+# Processing Workflow
+
+```text
+Load Engineered Dataset
+
+        │
+
+        ▼
+
+Data Inspection
+
+        │
+
+        ▼
+
+Missing Value Validation
+
+        │
+
+        ▼
+
+Feature Selection
+
+        │
+
+        ▼
+
+Target Selection
+
+        │
+
+        ▼
+
+Train-Test Split
+
+        │
+
+        ▼
+
+Train Regression Models
+
+        │
+
+        ▼
+
+Predict Test Dataset
+
+        │
+
+        ▼
+
+Model Evaluation
+
+        │
+
+        ▼
+
+Performance Comparison
+
+        │
+
+        ▼
+
+Feature Importance
+
+        │
+
+        ▼
+
+Save Best Model
+```
+
+---
+
+# Detailed Processing Steps
+
+## Step 1 — Load Engineered Dataset
+
+The notebook imports
+
+```text
+engineered_disaster_dataset.csv
+```
+
+containing all engineered predictor variables and the ImpactScore target.
+
+---
+
+## Step 2 — Dataset Inspection
+
+Before training begins, the notebook examines
+
+- Dataset dimensions
+- Column names
+- Data types
+- Missing values
+- Summary statistics
+
+This ensures that the dataset is suitable for regression.
+
+---
+
+## Step 3 — Missing Value Validation
+
+The notebook verifies that
+
+- No missing predictor values remain.
+- Target values are complete.
+- Numeric columns contain valid data types.
+
+If missing values exist, appropriate preprocessing is applied before training.
+
+---
+
+## Step 4 — Feature Selection
+
+Independent variables (X) are selected by excluding identifier columns and the target variable.
+
+The remaining numerical and encoded categorical variables become model inputs.
+
+---
+
+## Step 5 — Target Variable Selection
+
+The dependent variable (y) is
+
+```text
+ImpactScore
+```
+
+The regression model learns the relationship between the selected features and this target.
+
+---
+
+## Step 6 — Train-Test Split
+
+The dataset is divided into
+
+```text
+Training Set
+
+80%
+```
+
+and
+
+```text
+Testing Set
+
+20%
+```
+
+The random split ensures unbiased evaluation of model performance on unseen data. This follows the project training strategy of using an 80/20 split. :contentReference[oaicite:2]{index=2}
+
+---
+
+## Step 7 — Regression Model Training
+
+Multiple regression algorithms are trained and compared.
+
+Models evaluated include
+
+```text
+Linear Regression
+
+Decision Tree Regressor
+
+Random Forest Regressor
+
+Extra Trees Regressor
+
+Gradient Boosting Regressor
+
+XGBoost Regressor
+```
+
+Each model is trained using identical training data to enable fair performance comparison.
+
+---
+
+## Step 8 — Prediction
+
+After training, every model predicts
+
+```text
+ImpactScore
+```
+
+for the testing dataset.
+
+These predictions are compared against the true ImpactScore values.
+
+---
+
+## Step 9 — Model Evaluation
+
+Several regression evaluation metrics are computed.
+
+### Mean Absolute Error (MAE)
+
+Measures the average prediction error.
+
+Lower values indicate better performance.
+
+---
+
+### Mean Squared Error (MSE)
+
+Penalizes larger prediction errors more heavily.
+
+Lower values are preferable.
+
+---
+
+### Root Mean Squared Error (RMSE)
+
+Provides prediction error in the same units as the target variable.
+
+Lower values indicate better predictive accuracy.
+
+---
+
+### Coefficient of Determination (R² Score)
+
+Measures how well the model explains the variance in the target variable.
+
+```text
+Higher R² = Better Model
+```
+
+---
+
+# Model Comparison
+
+The notebook compares all trained models using identical evaluation metrics.
+
+The comparison identifies
+
+- Most accurate model
+- Lowest prediction error
+- Best generalization capability
+
+The highest-performing model is selected for deployment.
+
+---
+
+# Feature Importance Analysis
+
+For tree-based algorithms, feature importance scores are calculated.
+
+This analysis identifies which variables contribute most strongly to disaster impact prediction.
+
+Typical influential variables include
+
+- Magnitude
+- Population Density
+- WeatherScore
+- InfrastructureScore
+- Rainfall
+- Hospital Accessibility
+
+Understanding feature importance improves model interpretability and supports future feature engineering.
+
+---
+
+# Model Persistence
+
+After selecting the best-performing regression model, it is serialized and saved using
+
+```text
+Joblib
+
+or
+
+Pickle
+```
+
+Example output
+
+```text
+models/
+
+impact_score_model.pkl
+```
+
+Saving the trained model eliminates the need for retraining during deployment.
+
+---
+
+# Output Files
+
+The notebook produces
+
+```text
+impact_score_model.pkl
+
+model_metrics.csv
+
+feature_importance.csv
+
+prediction_results.csv
+```
+
+Depending on the selected model, additional visualizations may also be generated.
+
+---
+
+# Generated Outputs
+
+The notebook produces
+
+✓ Predicted Impact Scores
+
+✓ Model Evaluation Metrics
+
+✓ Feature Importance Rankings
+
+✓ Trained Regression Model
+
+✓ Prediction Dataset
+
+---
+
+# Model Evaluation Metrics
+
+The following metrics are reported for every trained model.
+
+| Metric | Interpretation |
+|---------|----------------|
+| MAE | Lower is better |
+| MSE | Lower is better |
+| RMSE | Lower is better |
+| R² Score | Higher is better |
+
+---
+
+# Advantages of the Regression Pipeline
+
+The implemented machine learning workflow provides
+
+- Automated impact prediction
+- Data-driven decision support
+- Scalable disaster analysis
+- Quantitative model evaluation
+- Comparison of multiple algorithms
+- Reproducible training pipeline
+- Easy deployment using serialized models
+
+---
+
+# Future Integration
+
+The trained regression model will be integrated into the future disaster response system.
+
+When a new disaster occurs, the workflow will be
+
+```text
+New Disaster Event
+
+        │
+
+        ▼
+
+Weather Retrieval
+
+        │
+
+        ▼
+
+Population Lookup
+
+        │
+
+        ▼
+
+Infrastructure Query
+
+        │
+
+        ▼
+
+Feature Engineering
+
+        │
+
+        ▼
+
+ImpactScore Prediction
+
+        │
+
+        ▼
+
+Resource Requirement Estimation
+
+        │
+
+        ▼
+
+Relief Allocation
+
+        │
+
+        ▼
+
+Emergency Decision Support
+```
+
+---
+
+# Complete Machine Learning Pipeline
+
+```text
+Data Collection
+
+        │
+
+        ▼
+
+Data Preprocessing
+
+        │
+
+        ▼
+
+Population Analysis
+
+        │
+
+        ▼
+
+Weather Integration
+
+        │
+
+        ▼
+
+Infrastructure Analysis
+
+        │
+
+        ▼
+
+Feature Engineering
+
+        │
+
+        ▼
+
+Regression Model Training
+
+        │
+
+        ▼
+
+ImpactScore Prediction
+
+        │
+
+        ▼
+
+Future Disaster Resource Allocation
+```
+
+---
+
+# Summary
+
+The **ImpactScore_Regression_Model** notebook represents the culmination of the entire AI-based disaster response pipeline. It transforms the fully engineered disaster dataset into a predictive regression model capable of estimating disaster impact using geospatial, demographic, meteorological, and infrastructure-related features. Multiple regression algorithms are trained and evaluated using standard metrics such as MAE, MSE, RMSE, and R² score, allowing the best-performing model to be selected for deployment. The resulting model serves as the predictive engine for the future disaster response system, enabling automated impact estimation and forming the basis for intelligent resource allocation and relief coordination.
+
+# 3. Final Dataset Description
+
+After completing all preprocessing, geospatial processing, infrastructure extraction, weather integration, population estimation, and feature engineering, all information is merged into a single machine-learning dataset.
+
+This dataset serves as the direct input for the regression models used to predict the disaster **ImpactScore**.
+
+---
+
+# Final Dataset
+
+```text
+engineered_disaster_dataset.csv
+```
+
+Generated by
+
+```text
+Feature_Engineering.ipynb
+```
+
+Used by
+
+```text
+ImpactScore_Regression_Model.ipynb
+```
+
+---
+
+# Dataset Overview
+
+| Property | Value |
+|-----------|-------|
+| Dataset Type | Structured Tabular Dataset |
+| Format | CSV |
+| Coordinate Reference System | WGS84 (EPSG:4326) |
+| Geographic Coverage | India |
+| Disaster Types | Earthquake, Flood, Cyclone, Drought |
+| Total Records | ~2,374 Disaster Events |
+| Total Features | 20+ Features (depends on engineered columns) |
+| Target Variable | ImpactScore |
+
+---
+
+# Dataset Schema
+
+The final dataset combines information collected from
+
+- USGS Earthquake API
+- GDACS Disaster Feed
+- WorldPop Population Dataset
+- Open-Meteo Weather API
+- OpenStreetMap Infrastructure
+- Feature Engineering
+
+Each row represents one disaster event.
+
+---
+
+# Column Descriptions
+
+---
+
+## 1. SourceEventID
+
+Type
+
+```text
+Integer
+```
+
+Description
+
+Unique identifier assigned to every disaster event.
+
+Purpose
+
+Used only for identification.
+
+Example
+
+```text
+1254
+```
+
+---
+
+## 2. DisasterType
+
+Type
+
+```text
+Categorical
+```
+
+Possible Values
+
+```text
+Earthquake
+
+Flood
+
+Cyclone
+
+Drought
+```
+
+Description
+
+Specifies the category of disaster.
+
+Source
+
+USGS + GDACS
+
+---
+
+## 3. Latitude
+
+Type
+
+```text
+Float
+```
+
+Unit
+
+```text
+Decimal Degrees
+```
+
+Description
+
+Latitude coordinate of disaster location.
+
+Example
+
+```text
+17.6868
+```
+
+---
+
+## 4. Longitude
+
+Type
+
+```text
+Float
+```
+
+Unit
+
+```text
+Decimal Degrees
+```
+
+Description
+
+Longitude coordinate of disaster location.
+
+Example
+
+```text
+83.2185
+```
+
+---
+
+## 5. Magnitude
+
+Type
+
+```text
+Float
+```
+
+Description
+
+Earthquake magnitude or equivalent disaster intensity.
+
+Higher values indicate stronger disasters.
+
+Example
+
+```text
+5.8
+```
+
+---
+
+## 6. Depth
+
+Type
+
+```text
+Float
+```
+
+Unit
+
+```text
+Kilometers
+```
+
+Description
+
+Depth of earthquake hypocenter.
+
+Applicable mainly for earthquake events.
+
+---
+
+## 7. Time
+
+Type
+
+```text
+Datetime
+```
+
+Description
+
+Timestamp representing when the disaster occurred.
+
+Used for weather retrieval.
+
+---
+
+## 8. Temperature
+
+Type
+
+```text
+Float
+```
+
+Unit
+
+```text
+°C
+```
+
+Source
+
+Open-Meteo
+
+Description
+
+Average temperature during disaster occurrence.
+
+---
+
+## 9. Humidity
+
+Type
+
+```text
+Float
+```
+
+Unit
+
+```text
+%
+```
+
+Source
+
+Open-Meteo
+
+Description
+
+Relative humidity at the disaster location.
+
+---
+
+## 10. Rainfall
+
+Type
+
+```text
+Float
+```
+
+Unit
+
+```text
+Millimeters
+```
+
+Source
+
+Open-Meteo
+
+Description
+
+Rainfall recorded during the disaster.
+
+Higher rainfall generally indicates increased flood risk.
+
+---
+
+## 11. WindSpeed
+
+Type
+
+```text
+Float
+```
+
+Unit
+
+```text
+km/h
+```
+
+Source
+
+Open-Meteo
+
+Description
+
+Wind speed recorded during disaster occurrence.
+
+Important for cyclone analysis.
+
+---
+
+## 12. Population
+
+Type
+
+```text
+Float
+```
+
+Source
+
+WorldPop
+
+Description
+
+Estimated population affected within the disaster impact radius.
+
+---
+
+## 13. PopulationDensity
+
+Type
+
+```text
+Float
+```
+
+Unit
+
+```text
+Persons / km²
+```
+
+Description
+
+Population density around the disaster location.
+
+Higher values indicate greater human exposure.
+
+---
+
+## 14. NearestHospitalDistanceKm
+
+Type
+
+```text
+Float
+```
+
+Unit
+
+```text
+Kilometers
+```
+
+Source
+
+OpenStreetMap
+
+Description
+
+Distance from disaster location to the nearest hospital.
+
+---
+
+## 15. HospitalCount25Km
+
+Type
+
+```text
+Integer
+```
+
+Description
+
+Number of hospitals located within a 25 km radius.
+
+---
+
+## 16. NearestClinicDistanceKm
+
+Type
+
+```text
+Float
+```
+
+Description
+
+Distance to the nearest clinic.
+
+---
+
+## 17. ClinicCount25Km
+
+Type
+
+```text
+Integer
+```
+
+Description
+
+Number of clinics within a 25 km radius.
+
+---
+
+## 18. NearestSchoolDistanceKm
+
+Type
+
+```text
+Float
+```
+
+Description
+
+Distance to the nearest school.
+
+Schools may serve as temporary relief shelters.
+
+---
+
+## 19. SchoolCount25Km
+
+Type
+
+```text
+Integer
+```
+
+Description
+
+Number of schools located within a 25 km radius.
+
+---
+
+## 20. NearestFireStationDistanceKm
+
+Type
+
+```text
+Float
+```
+
+Description
+
+Distance to the nearest fire station.
+
+---
+
+## 21. FireStationCount25Km
+
+Type
+
+```text
+Integer
+```
+
+Description
+
+Number of fire stations located within a 25 km radius.
+
+---
+
+## 22. WeatherScore
+
+Type
+
+```text
+Float
+```
+
+Generated In
+
+```text
+Feature_Engineering.ipynb
+```
+
+Description
+
+Engineered feature representing overall weather severity.
+
+Computed from
+
+```text
+Temperature
+
+Humidity
+
+Rainfall
+```
+
+Purpose
+
+Provides a single numerical representation of weather conditions.
+
+---
+
+## 23. InfrastructureScore
+
+Type
+
+```text
+Float
+```
+
+Generated In
+
+```text
+Feature_Engineering.ipynb
+```
+
+Description
+
+Represents the accessibility and availability of emergency infrastructure.
+
+Computed using
+
+```text
+Hospital accessibility
+
+Clinic accessibility
+
+School accessibility
+
+Fire station accessibility
+
+Infrastructure counts
+```
+
+Purpose
+
+Provides a single feature describing emergency infrastructure around the disaster.
+
+---
+
+## 24. Severity
+
+Type
+
+```text
+Categorical
+```
+
+Possible Values
+
+```text
+Low
+
+Medium
+
+High
+```
+
+Description
+
+Severity class assigned based on disaster characteristics.
+
+Used for analysis and visualization.
+
+---
+
+## 25. ImpactScore
+
+Type
+
+```text
+Float
+```
+
+Role
+
+```text
+Target Variable
+```
+
+Description
+
+Represents the estimated impact caused by the disaster.
+
+This is the value predicted by the regression models.
+
+Higher values indicate greater disaster impact.
+
+---
+
+# Dataset Categories
+
+The final dataset consists of five major groups of features.
+
+| Category | Features |
+|-----------|----------|
+| Disaster Information | DisasterType, Magnitude, Depth, Time |
+| Spatial Information | Latitude, Longitude |
+| Weather Information | Temperature, Humidity, Rainfall, WindSpeed |
+| Population Information | Population, PopulationDensity |
+| Infrastructure Information | Hospital, Clinic, School, Fire Station features |
+| Engineered Features | WeatherScore, InfrastructureScore |
+| Target Variable | ImpactScore |
+
+---
+
+# Feature Sources
+
+| Feature Group | Source |
+|---------------|--------|
+| Disaster Data | USGS + GDACS |
+| Weather Data | Open-Meteo |
+| Population Data | WorldPop |
+| Infrastructure Data | OpenStreetMap |
+| Engineered Features | Feature_Engineering.ipynb |
+| Target Variable | Impact Assessment Formula |
+
+---
+
+# Dataset Ready for Machine Learning
+
+Before model training, the dataset satisfies the following conditions:
+
+✓ Missing values handled
+
+✓ Duplicate records removed
+
+✓ Numerical feature engineering completed
+
+✓ Weather information integrated
+
+✓ Population estimates calculated
+
+✓ Infrastructure accessibility calculated
+
+✓ Geospatial processing completed
+
+✓ Suitable for supervised regression training
+
+---
+
+# Final Machine Learning Objective
+
+The regression model learns the relationship
+
+```text
+Disaster Characteristics
+
++
+
+Weather Conditions
+
++
+
+Population Exposure
+
++
+
+Infrastructure Accessibility
+
+↓
+
+Predicted ImpactScore
+```
+
+The trained model will later be used by the disaster response system to estimate the expected impact of new disaster events and support intelligent relief planning and resource allocation. 
+
+>>>>>>> ac40a68f604abeb3c3ea7ed0d3b3257e6e49b102

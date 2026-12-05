@@ -1,28 +1,13 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script>
-      try {
-        const savedTheme = localStorage.getItem("resq-command-theme");
-        if (savedTheme === "light" || savedTheme === "dark") {
-          document.documentElement.dataset.theme = savedTheme;
-        }
-      } catch {
-        // Default to the light theme when browser storage is unavailable.
-      }
-    </script>
-    <meta name="theme-color" content="#F8FBFA" />
-    <meta
-      name="description"
-      content="ResQ Command - academic prototype of a multi-agent disaster relief coordination engine. Simulated / reported data only."
-    />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>ResQ Command · Academic Prototype</title>
+    <meta name="theme-color" content="#0b132b" />
+    <title>Responda | Disaster Command Center</title>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
