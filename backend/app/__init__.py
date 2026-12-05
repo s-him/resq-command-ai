@@ -1,2 +1,1 @@
-"""Backend package for the Disaster Relief & Emergency Dispatch Engine (academic prototype)."""
-
+"""Disaster response backend application package."""

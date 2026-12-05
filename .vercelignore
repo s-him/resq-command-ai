@@ -1,0 +1,15 @@
+.venv/
+venv/
+frontend/node_modules/
+backend/tests/
+backend/test-results/
+backend/*.db
+models/
+preprocessing/
+datasets/shapefiles/
+datasets/processed/
+datasets/population_clean.npy
+datasets/*.csv
+!datasets/inventory.csv
+notebooks/*.ipynb
+*.log

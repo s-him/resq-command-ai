@@ -1,29 +1,79 @@
-# Python virtual environments & caches
-.venv/
-venv/
+# ============================================================
+# Python
+# ============================================================
 __pycache__/
 *.py[cod]
-.pytest_cache/
+*$py.class
 
-# Node dependencies & frontend build output
-node_modules/
-dist/
+# ============================================================
+# Virtual Environment
+# ============================================================
+.venv/
+venv/
+env/
 
-# Local environment files & secrets (keep .env.example tracked)
-.env
-.env.local
-.env.*.local
-!.env.example
+# ============================================================
+# PyCharm
+# ============================================================
+.idea/
+*.iml
 
-# Local SQLite databases, backups, and journals
-*.db
-*.db-journal
-*.db-wal
-*.db-shm
-*.sqlite
-*.sqlite3
+# ============================================================
+# Jupyter
+# ============================================================
+.ipynb_checkpoints/
+notebooks/cache/
 
-# OS & editor files
+# ============================================================
+# Operating System
+# ============================================================
 .DS_Store
 Thumbs.db
+
+# ============================================================
+# Python Logs
+# ============================================================
 *.log
+
+# ============================================================
+# Large OSM Downloads
+# (Download separately)
+# ============================================================
+datasets/*.osm.pbf
+datasets/osm_regions/*.osm.pbf
+
+# ============================================================
+# Large Population Raster
+# ============================================================
+datasets/*.tif
+
+# ============================================================
+# Large GIS Files
+# ============================================================
+datasets/*.gpkg
+datasets/*.geojson
+datasets/*.zip
+
+# ============================================================
+# Large Generated Parquet
+# ============================================================
+datasets/india_infrastructure.parquet
+
+datasets/osm_checkpoints/
+node_modules
+
+.env
+*.db
+*.sqlite3
+node_modules/
+.vscode/
+.postman/
+postman/
+teammate-backend/
+frontend/dist/
+*.zip
+backend/models/
+
+.env
+*.db
+*.tsbuildinfo

@@ -1,7 +1,11 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "cd frontend && npm install && npm run build",
+  "outputDirectory": "frontend/dist",
   "functions": {
-    "main.py": {
-      "maxDuration": 60
+    "api/index.py": {
+      "maxDuration": 60,
+      "includeFiles": "{backend/**,frontend/dist/**,datasets/inventory.csv,datasets/shelter_infrastructure.parquet,notebooks/impact_prediction_model.pkl}"
     }
   }
 }
